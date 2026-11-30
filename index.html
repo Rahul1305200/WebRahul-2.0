@@ -2768,6 +2768,16 @@ html #wr .ai .ai-foot{padding:12px 20px 18px;background:none;color:rgba(255,255,
 /* AI messages: no visible scrollbar (wheel and touch still scroll); a soft fade where messages pass under the logo */
 html #wr .ai-body{scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24px,#000 calc(100% - 12px),transparent 100%)}
 html #wr .ai-body::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ---------- element reveal (home.js adds .rv, then .rv-in when the element is on screen) ---------- */
+#wr .rv{opacity:0;translate:0 18px;transition:opacity .7s cubic-bezier(.22,1,.36,1) var(--rv-d,0ms),translate .7s cubic-bezier(.22,1,.36,1) var(--rv-d,0ms)}
+#wr .rv.rv-in{opacity:1;translate:none}
+@media (prefers-reduced-motion:reduce){#wr .rv{opacity:1;translate:none;transition:none}}
+
+/* comparison table: no divider lines between rows, spacing alone separates them */
+html #wr .wy-row{border-bottom:0}
+/* FAQ: no divider lines between questions */
+html #wr .qa details{border-bottom:0;border-top:0}
 </style><style>/* =====================================================================
    WebRahul design system (30 Nov 2026). Loaded LAST on every front-end page.
    One source for: colours, typography, spacing, buttons, section backgrounds.
@@ -3745,6 +3755,45 @@ if(vids.length&&"IntersectionObserver" in window){const io=new IntersectionObser
 (()=>{const open=h=>{const d=document.querySelector(h);if(!d||!d.matches("details.svx-i"))return;d.open=true};
 document.querySelectorAll('a[href^="#svc-"]').forEach(a=>a.addEventListener("click",()=>{open(a.hash);window.closeMenus?.()}));
 if(location.hash.startsWith("#svc-"))open(location.hash)})();
+
+/* element reveal: the hero's parts fade up one after another on load; in every other section each block
+   (heading, row, card, column) fades up as it enters the screen, staggered with its neighbours.
+   Uses the `translate` property, so hover transforms on the same elements keep working. Checked on scroll,
+   resize and load (no observers or frame callbacks), so nothing can stay hidden if those are throttled. */
+(()=>{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const HERO="#hero :is(.rating,h1,.sub,.ctas,.pr-stats,.hero-work)";
+  const BLOCKS=[
+    "#industries :is(.sec-head,.ft-side,#fgrid)",
+    "#services :is(.sv-head,.svx-i)",
+    "#work :is(.wk-head,.wkx-stage,.wkx-tabs)",
+    "#process :is(.sv-head,.gt)",
+    "#team .tm3-bench-head",
+    "#reach :is(.sec-head,.rgrid>*)",
+    "#reviews :is(.sec-head,.rcard,.rv-foot)",
+    "#why :is(.wy-head,.wy-row)",
+    "#faq :is(.left>div,.ask,.qa details)",
+    "footer :is(.fw-col,.fw-form,.fw-soc,.fw-mid>*,.fw-brand,.fw-banner)"
+  ].join(",");
+  const done=(el,d)=>setTimeout(()=>{el.classList.remove("rv","rv-in");el.style.removeProperty("--rv-d")},d+900);
+  const hero=[...document.querySelectorAll(HERO)];
+  hero.forEach((el,i)=>{el.classList.add("rv");el.style.setProperty("--rv-d",(120+i*90)+"ms")});
+  setTimeout(()=>hero.forEach((el,i)=>{el.classList.add("rv-in");done(el,120+i*90)}),40);
+  let waiting=[...document.querySelectorAll(BLOCKS)].filter(el=>!el.closest("[hidden],.mega,#ai,#hero"));
+  waiting.forEach(el=>el.classList.add("rv"));
+  let queued=false;
+  const check=()=>{queued=false;const vh=innerHeight,vw=innerWidth,now=[];
+    waiting=waiting.filter(el=>{const r=el.getBoundingClientRect();
+      const on=r.top<vh*.92&&r.bottom>0&&r.left<vw&&r.right>0&&(r.width||r.height);
+      if(on)now.push([r.top,r.left,el]);return !on});
+    now.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([,,el],i)=>{const dl=Math.min(i*80,480);el.style.setProperty("--rv-d",dl+"ms");el.classList.add("rv-in");done(el,dl)});
+    if(!waiting.length){removeEventListener("scroll",ask,true);removeEventListener("resize",ask);clearInterval(poll)}};
+  const ask=()=>{if(!queued){queued=true;setTimeout(check,60)}};
+  addEventListener("scroll",ask,{passive:true,capture:true});addEventListener("resize",ask);addEventListener("load",ask);
+  setTimeout(check,80);
+  const poll=setInterval(check,250);
+  addEventListener("beforeprint",()=>{waiting.forEach(el=>el.classList.remove("rv"));waiting=[]});
+})();
 </script>
 </body>
 </html>
