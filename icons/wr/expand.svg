@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Expand</title>
+  <defs>
+    <linearGradient id="expand-g1" x1="24" y1="4" x2="24" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3E9B35"/>
+      <stop offset="1" stop-color="#0C2A10"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#expand-g1)" fill-rule="evenodd" d="M24 4a20 20 0 1 0 0 40a20 20 0 1 0 0-40ZM13 20.5l11 11 11-11-3.5-3.5-7.5 7.5-7.5-7.5Z"/>
+</svg>
