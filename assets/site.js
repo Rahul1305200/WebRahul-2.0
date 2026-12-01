@@ -447,3 +447,38 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
     location.href="mailto:hello@webrahul.com?subject="+encodeURIComponent("New project from "+name)+"&body="+encodeURIComponent(lines.join("\n"));
     f.classList.add("is-sent");});
 })();
+
+
+/* service page story. Wide, tall screens: the section is pinned and its scroll progress picks the step (the stepper
+   opens it, finished steps are marked done, the stage plays its screen); a step title scrolls to that step.
+   Other screens: steps are stacked and a step's screen plays once its top comes into view. */
+(()=>{
+  const ss=document.querySelector(".ss");if(!ss)return;
+  const steps=[...ss.querySelectorAll(".ss-step")],tabs=[...ss.querySelectorAll(".ss-tab")];
+  const scenes=[...ss.querySelectorAll(".ss-stage .ss-scene")];
+  const pinned=matchMedia("(min-width:1101px) and (min-height:760px)");
+  const calm=matchMedia("(prefers-reduced-motion: reduce)");
+  let cur=-1,queued=false;
+  const set=i=>{if(i===cur)return;cur=i;
+    steps.forEach((s,k)=>{s.classList.toggle("is-on",k===i);s.classList.toggle("is-done",k<i)});
+    scenes.forEach((s,k)=>s.classList.toggle("is-on",k===i));
+    tabs.forEach((t,k)=>t.setAttribute("aria-expanded",String(!pinned.matches||k===i)))};
+  const run=()=>{const r=ss.getBoundingClientRect();return{r,len:Math.max(r.height-innerHeight,1)}};
+  const check=()=>{queued=false;let on=0;
+    if(pinned.matches){const {r,len}=run();const p=Math.min(Math.max(-r.top/len,0),.9999);on=Math.floor(p*steps.length)}
+    else steps.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.75)on=k});
+    set(on)};
+  const ask=()=>{if(!queued){queued=true;setTimeout(check,30)}};
+  tabs.forEach((t,k)=>t.addEventListener("click",()=>{if(!pinned.matches)return;
+    const {r,len}=run();scrollTo({top:scrollY+r.top+len*(k+.5)/steps.length,behavior:calm.matches?"auto":"smooth"})}));
+  ss.classList.add("is-live");
+  addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);
+  pinned.addEventListener("change",()=>{cur=-1;check()});check();
+
+  /* each screen is drawn at its design size (--dw x --dh) and scaled to its box, like a video */
+  const fit=b=>{const cs=getComputedStyle(b),dw=+cs.getPropertyValue("--dw")||680,dh=+cs.getPropertyValue("--dh")||560,pad=+cs.getPropertyValue("--pad")||0;
+    const k=Math.min(1,(b.clientWidth-2*pad)/dw,(b.clientHeight-2*pad)/dh);   /* never larger than drawn: page text stays on top */if(k>0)b.style.setProperty("--k",k.toFixed(4))};
+  const boxes=[...ss.querySelectorAll(".ss-stage-in,.ss-inline")];
+  if("ResizeObserver" in window){const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));boxes.forEach(b=>ro.observe(b))}
+  const fitAll=()=>boxes.forEach(fit);addEventListener("resize",fitAll);fitAll();
+})();
