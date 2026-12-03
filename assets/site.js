@@ -67,6 +67,8 @@ $("#burger").addEventListener("click",()=>{const on=!$("#mnav").classList.contai
    Paste the booking page link here (Google Calendar > the appointment schedule > Share > Website embed, copy the src).
    Until it is set, the card offers WhatsApp and email instead. */
 const BOOKING_URL=window.WR_BOOKING_URL||"";
+/* the booking page: every Book a call link goes there (book.py); the header button carries the right path */
+const BOOK_URL=document.getElementById("bookBtn")?.getAttribute("href")||"book/";
 (()=>{const book=$("#book"),btn=$("#bookBtn"),cal=$("#bkCal");if(!book)return;let opener=null,loaded=false;
   const url=BOOKING_URL.trim(),embed=url&&(/calendar\.google\.com\/calendar\/appointments/.test(url)&&!/[?&]gv=true/.test(url)?url+(url.includes("?")?"&":"?")+"gv=true":url);
   if(!url){book.classList.add("no-cal");$("#bkSub").textContent="Message Rahul and he'll send you a time. He replies within 4 hours."}else $("#bkOpen").href=url;
@@ -79,7 +81,7 @@ const BOOKING_URL=window.WR_BOOKING_URL||"";
   window.closeBook=close;
   /* warm the calendar up when the pointer heads for a booking button */
   document.addEventListener("pointerover",e=>{if(e.target.closest?.("[data-book]"))load()},{passive:true});
-  document.addEventListener("click",e=>{const t=e.target.closest("[data-book]");if(!t)return;e.preventDefault();e.stopPropagation();t===btn&&book.classList.contains("on")?close():open(t)},true);
+  document.addEventListener("click",e=>{const t=e.target.closest("[data-book]");if(!t)return;const hr=t.getAttribute("href")||"";if(hr&&hr[0]!=="#")return;e.preventDefault();e.stopPropagation();t===btn&&book.classList.contains("on")?close():open(t)},true);
   $("#bkX").addEventListener("click",close);veil.addEventListener("click",close);
   addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   /* keep focus inside the card while it is open */
@@ -151,7 +153,7 @@ $$(".arw[data-rail]").forEach(a=>a.addEventListener("click",()=>$("#"+a.dataset.
 
 /* map */
 (()=>{const m=$("#mapbox svg");if(!m)return;new IntersectionObserver(([e],o)=>{if(e.isIntersecting){m.classList.add("in");o.disconnect()}},{threshold:.3}).observe(m)})();
-/* reach: each country tells its own story. The route from Dhaka draws to the country with a light travelling along it,
+/* reach: each country tells its own story. The route from Bangladesh draws to the country with a light travelling along it,
    the country lights up, and the site we built there opens as a browser window tied to its city by a thin line.
    Several projects in one country take turns. Countries without a public case study show their client count.
    When nobody is pointing, it tours the case-study countries; pointing or keyboard focus takes over. */
@@ -162,8 +164,8 @@ $$(".arw[data-rail]").forEach(a=>a.addEventListener("click",()=>$("#"+a.dataset.
   const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const pinI='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
   const card=(c,k)=>{const cn=D.c[c];
-    if(k==null){const lab=c==="bd"?"Home base: Dhaka":cn.rank?`#${cn.rank} country by clients`:"";
-      return `<article class="rc-card stat"><div class="rc-stat"><b>${cn.n}</b><span>clients in<br>${esc(cn.name)}</span></div><p>${lab}</p><a class="rc-go" href="#contact" data-book>Book a call about your project →</a></article>`}
+    if(k==null){const lab=c==="bd"?"Home base: Dinajpur":cn.rank?`#${cn.rank} country by clients`:"";
+      return `<article class="rc-card stat"><div class="rc-stat"><b>${cn.n}</b><span>clients in<br>${esc(cn.name)}</span></div><p>${lab}</p><a class="rc-go" href="${BOOK_URL}" data-book>Book a call about your project →</a></article>`}
     const st=D.s[k],n=cn.st.length,pg=n>1?`<span class="rc-pg">${cn.st.map((x,i)=>`<button type="button" data-story="${i}" class="${i===si?"on":""}" aria-label="Show ${esc(D.s[x].name)}" aria-pressed="${i===si}"></button>`).join("")}</span>`:"";
     return `<article class="rc-card"><div class="rc-bar"><i></i><i></i><i></i><span>${esc(st.dom)}</span></div><div class="rc-img"><img src="${window.WR_HOME_ASSETS}img/cases/${st.img}.webp" alt="${esc(st.name)}: project preview">${pg}</div><div class="rc-meta"><b>${esc(st.name)}</b><span class="rc-svc">${esc(st.svc)}</span><div class="rc-foot"><span class="rc-place">${pinI}<span>${esc(st.place)}</span></span><a class="rc-go" href="${st.url}" target="_blank" rel="noopener">Case study ↗</a></div></div></article>`};
   const toVB=(x,y)=>{const r=svg.getBoundingClientRect();return[x/r.width*VB[0],y/r.height*VB[1]]};
@@ -258,7 +260,7 @@ $$("[data-to]").forEach(b=>new IntersectionObserver(([e],o)=>{if(!e.isIntersecti
   $("#vboxX").addEventListener("click",close);box.addEventListener("click",e=>{if(e.target===box)close()});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&box.classList.contains("on"))close()})})();
 /* the assistant button waits until you have left the hero */
-(()=>{const fab=$("#aiFab");const upd=()=>fab.classList.toggle("away",scrollY<innerHeight*.6&&!$("#ai").classList.contains("on"));addEventListener("scroll",upd,{passive:true});upd()})();
+(()=>{const fab=$("#aiDock")||$("#aiFab");const upd=()=>fab.classList.toggle("away",scrollY<innerHeight*.6&&!$("#ai").classList.contains("on"));addEventListener("scroll",upd,{passive:true});upd()})();
 
 $$("#mtxt .w,#mtxt .ic").forEach(w=>w.classList.add("on"));
 /* ===== AI assistant =====
@@ -276,8 +278,8 @@ const KB=[
  {k:"edit update myself technical code easy",a:"You don't need to know anything technical. You explain the problem in plain language, and after launch you can update text, images and pages yourself without touching code. Most clients are comfortable within the first day."},
  {k:"who team agency freelancer rahul work with talk contact person",a:"You work with Rahul directly, from first message to launch. Behind the scenes, specialists step in where they add the most value: Kanchon leads WordPress builds, Mostakim handles backend, Aziz covers UI/UX design and research, and Sabbir and Abdur Rahim take on full-stack development."},
  {k:"start begin get started hire book call meeting consultation",a:"Send a message with a rough idea of what you need. Rahul will ask a few questions, and if it looks like a good fit you'll jump on a short call to sort out the details. You'll hear back within 24 hours.",acts:1},
- {k:"where based location country bangladesh dhaka timezone remote",a:"WebRahul is based in Dhaka, Bangladesh, and works with clients in 57+ countries, including the US, UK, Australia and Singapore. Location has never been a problem."},
- {k:"reviews rating experience projects portfolio clients trust proof",a:"1,200+ projects delivered, a 4.9★ average from 1000+ reviews, Top Rated Plus on Upwork and Top Rated on Fiverr. Case studies include Billings Roofing, Mag. Gerhard Lechner, Naudia Lorraine Skincare and Zoomies."},
+ {k:"where based location country bangladesh dinajpur dhaka timezone remote",a:"WebRahul is based in Dinajpur, Bangladesh, and works with clients in 57+ countries, including the US, UK, Australia and Singapore. Location has never been a problem."},
+ {k:"reviews rating experience projects portfolio clients trust proof",a:"1,500 projects and 1,000+ five-star reviews across Upwork and Fiverr. Case studies include Billings Roofing, Mag. Gerhard Lechner, Naudia Lorraine Skincare and Zoomies."},
  {k:"email phone whatsapp reach message",a:"Email hello@webrahul.com or call +880 1957-212007. Rahul replies within 4 hours.",acts:1},
 ];
 const SUG=["How much does a website cost?","How long does a project take?","Can you work from my Figma file?","Do you do automations?"];
@@ -289,11 +291,43 @@ const answer=q=>{const w=q.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/
   return bs?best:{a:"Good question. That one is best answered by Rahul himself. Send it over and you'll hear back within 4 hours.",acts:1}};
 const reply=async q=>{const t=add("bot",'<div class="typing"><i></i><i></i><i></i></div>');t.style.padding="0";hist.push({role:"user",content:q});
   let r=null;if(window.WR_AI_ENDPOINT){try{const res=await fetch(window.WR_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist})});r={a:(await res.json()).reply,acts:1}}catch(e){r=null}}
-  if(!r)r=answer(q);await new Promise(s=>setTimeout(s,650));t.style.padding="";t.innerHTML='<span class="tx"></span>';typeOut(t.querySelector(".tx"),r.a,()=>{if(r.acts)t.insertAdjacentHTML("beforeend",actions);body.scrollTop=body.scrollHeight});hist.push({role:"assistant",content:r.a})};
-const renderSug=()=>{sugg.innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent))};
+  if(!r)r=answer(q);await new Promise(s=>setTimeout(s,650));t.style.padding="";t.innerHTML='<span class="tx"></span>';typeOut(t.querySelector(".tx"),r.a,()=>{if(r.acts)t.insertAdjacentHTML("beforeend",doActs());body.scrollTop=body.scrollHeight});hist.push({role:"assistant",content:r.a})};
+const renderSug=()=>{sugg.innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));sugg.classList.remove("is-grid");body.appendChild(sugg);body.scrollTop=body.scrollHeight};
 const ask=q=>{q=q.trim();if(!q)return;add("me",q.replace(/</g,"&lt;"));inp.value="";sugg.innerHTML="";reply(q)};
-const openAI=()=>{closeMenus();window.closeBook?.();fab.setAttribute("aria-expanded","true");ai.classList.add("on");fab.classList.add("hide");if(!greeted){greeted=true;const g=add("bot",'<span class="tx"></span>');typeOut(g.querySelector(".tx"),"Hi! I'm the WebRahul assistant. Ask me about prices, timelines, services or how to get started.",renderSug)}setTimeout(()=>inp.focus(),350)};
-const closeAI=()=>{const wasOpen=ai.classList.contains("on");ai.classList.remove("on");fab.classList.remove("hide");fab.setAttribute("aria-expanded","false");if(wasOpen)fab.focus({preventScroll:true})};
+const dock=$("#aiDock")||fab,WA="8801957212007";
+const NEEDS=["New website","Online store","Automation","Web app","SEO","Just a question"];
+const WHEN=["As soon as possible","In the next month","Just exploring"];
+const PAGE=(()=>{const p=location.pathname,m=p.match(/services\/([^/]+)/);
+  if(/case-studies\/[^/]+\//.test(p))return{fab:"Want a site like this?",nudge:"Like what you see? Tell me what you need in two taps and I'll send you a free plan within 24 hours."};
+  if(m)return{fab:"Get a plan for your project",need:{"ecommerce-automation":"Online store","website-design":"New website","web-apps":"Web app","api-automation":"Automation","seo":"SEO"}[m[1]]};
+  return{fab:"Discuss your project"}})();
+const lead={need:"",when:""};
+const waLink=()=>`https://wa.me/${WA}?text=${encodeURIComponent(`Hi Rahul, I found you on webrahul.com${lead.need?`. I need: ${lead.need}`:""}${lead.when?`. Timing: ${lead.when}`:""}. (${document.title})`)}`;
+const mailLink=()=>`mailto:hello@webrahul.com?subject=${encodeURIComponent(lead.need?`${lead.need} project`:"Project enquiry")}&body=${encodeURIComponent(`Hi Rahul,\n\n${lead.need?`I need: ${lead.need}\n`:""}${lead.when?`Timing: ${lead.when}\n`:""}\nA bit about the project:\n`)}`;
+const doActs=()=>`<div class="acts"><a href="${BOOK_URL}" data-book>Book a free call</a><a class="alt" href="${waLink()}" target="_blank" rel="noopener">Message on WhatsApp</a><a class="alt" href="${mailLink()}">Email Rahul</a></div>`;
+const chips=(list,fn)=>{sugg.innerHTML=list.map(s=>`<button type="button">${s}</button>`).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.textContent;add("me",v);sugg.innerHTML="";fn(v)});sugg.classList.toggle("is-grid",list.every(s=>s.length<18));body.appendChild(sugg);body.scrollTop=body.scrollHeight};
+const say=(text,then,acts)=>{const t=add("bot",'<span class="tx"></span>');typeOut(t.querySelector(".tx"),text,()=>{if(acts)t.insertAdjacentHTML("beforeend",doActs());body.scrollTop=body.scrollHeight;then&&then()})};
+const askNeed=()=>{const list=PAGE.need?[PAGE.need,...NEEDS.filter(n=>n!==PAGE.need)]:NEEDS;say("Hi, I'm Rahul's assistant. What can we help you with?",()=>chips(list,v=>{if(v==="Just a question"){say("Sure. Ask me anything, or pick one of these.",renderSug);inp.focus();return}lead.need=v;say("Good. When would you like to start?",()=>chips(WHEN,w=>{lead.when=w;say(`Thanks. A ${v.toLowerCase()} is exactly what Rahul does. The quickest way to your free plan is a short call, or send a message and he'll reply within 4 hours.`,null,true)}))}))};
+const openAI=()=>{closeMenus();window.closeBook?.();hideNudge(true);fab.setAttribute("aria-expanded","true");ai.classList.add("on");dock.classList.add("hide");if(!greeted){greeted=true;askNeed()}setTimeout(()=>inp.focus(),350)};
+const closeAI=()=>{const wasOpen=ai.classList.contains("on");ai.classList.remove("on");dock.classList.remove("hide");fab.setAttribute("aria-expanded","false");if(wasOpen)fab.focus({preventScroll:true})};
+/* the launcher's second line cycles through questions people ask on this kind of page */
+const QS=(()=>{const p=location.pathname,m=p.match(/services\/([^/]+)/);
+  if(/case-studies\/[^/]+\//.test(p))return["Can you build something like this for me?","How much would a site like this cost?","How long does a project like this take?"];
+  if(m)return({"ecommerce-automation":["Can you automate my online store?","Do you work with Shopify and WooCommerce?","How much does it cost?"],
+    "website-design":["Can you build from my Figma file?","How much does a website cost?","How long does a website take?"],
+    "web-apps":["Can you build my booking system?","How much does a web app cost?","How long does it take?"],
+    "api-automation":["Which tools can you connect?","Do you build n8n and Make workflows?","How much does an automation cost?"],
+    "seo":["Can you help me rank on Google?","Do you do local SEO?","How long until SEO works?"]})[m[1]]||null;
+  if(/blog\//.test(p))return["Could you help with my project?","How much does a website cost?","How do we get started?"];
+  return null})()||["How much does a website cost?","How long does a project take?","Can you work from my Figma file?","Do you do automations?"];
+const aiQ=$("#aiQ");if(aiQ){let qi=0;aiQ.textContent=QS[0];
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.hidden)return;aiQ.classList.add("swap");setTimeout(()=>{qi=(qi+1)%QS.length;aiQ.textContent=QS[qi];aiQ.classList.remove("swap")},350)},3800)}
+const waBtn=$("#aiWa");if(waBtn)waBtn.addEventListener("click",()=>{waBtn.href=waLink()});
+const nudge=$("#aiNudge");let nudged=false;try{nudged=sessionStorage.getItem("wrNudge")==="1"}catch(e){}
+function hideNudge(keep){if(nudge)nudge.hidden=true;if(keep){try{sessionStorage.setItem("wrNudge","1")}catch(e){}nudged=true}}
+const showNudge=()=>{if(nudged||!nudge||ai.classList.contains("on")||dock.classList.contains("away")||dock.classList.contains("atend"))return;if(PAGE.nudge)$("#aiNudgeT").textContent=PAGE.nudge;nudge.hidden=false;nudged=true;try{sessionStorage.setItem("wrNudge","1")}catch(e){}};
+if(nudge){setTimeout(showNudge,25000);addEventListener("scroll",()=>{if(scrollY>(document.documentElement.scrollHeight-innerHeight)*.55)showNudge()},{passive:true});
+  $("#aiNudgeGo").addEventListener("click",openAI);["#aiNudgeX","#aiNudgeX2"].forEach(s=>$(s).addEventListener("click",()=>hideNudge(true)))}
 fab.addEventListener("click",openAI);$("#aiX").addEventListener("click",closeAI);$("#aiForm").addEventListener("submit",e=>{e.preventDefault();ask(inp.value)});
 })();
 
@@ -325,7 +359,7 @@ document.querySelectorAll('.case-item>summary').forEach(summary=>summary.addEven
 // Modal dialogs contain focus and stop background scrolling without resetting scroll position.
 (()=>{
  const book=document.querySelector('#book'),video=document.querySelector('#vbox');
- const roots=[document.querySelector('main'),document.querySelector('.ftr'),document.querySelector('#hdr'),document.querySelector('#aiFab')];
+ const roots=[document.querySelector('main'),document.querySelector('.ftr'),document.querySelector('#hdr'),document.querySelector('#aiDock')];
  window.wrUnlockOverlay=()=>{document.documentElement.style.overflow='';roots.forEach(e=>{if(e)e.inert=false})};
  const sync=()=>{const on=book.classList.contains('on')||video.classList.contains('on');document.documentElement.style.overflow=on?'hidden':'';roots.forEach(e=>{if(e)e.inert=on})};
  [book,video].forEach(e=>new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['class']}));
@@ -359,7 +393,7 @@ if(vids.length&&"IntersectionObserver" in window){const io=new IntersectionObser
 })();
 
 /* AI button steps aside while the footer's bottom row is on screen, so it never covers those links */
-(()=>{const fab=document.getElementById("aiFab"),bot=document.querySelector(".fw-bot");if(!fab||!bot||!("IntersectionObserver" in window))return;new IntersectionObserver(([e])=>fab.classList.toggle("atend",e.isIntersecting)).observe(bot)})();
+(()=>{const fab=document.getElementById("aiDock")||document.getElementById("aiFab"),bot=document.querySelector(".fw-bot");if(!fab||!bot||!("IntersectionObserver" in window))return;new IntersectionObserver(([e])=>fab.classList.toggle("atend",e.isIntersecting)).observe(bot)})();
 
 /* Services menu links open their own row in the Services accordion */
 (()=>{const open=h=>{const d=document.querySelector(h);if(!d||!d.matches("details.svx-i"))return;d.open=true};
@@ -372,7 +406,7 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
    resize and load (no observers or frame callbacks), so nothing can stay hidden if those are throttled. */
 (()=>{
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const HERO="#hero :is(.rating,h1,.sub,.ctas,.pr-stats,.hero-work)";
+  const HERO="#hero :is(.rating,.hp-proof,h1,.sub,.ctas,.pr-stats,.hero-work)";
   const BLOCKS=[
     "#industries :is(.sec-head,.ft-side,#fgrid)",
     "#services :is(.sv-head,.svx-i)",
@@ -404,6 +438,24 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
   const poll=setInterval(check,250);
   addEventListener("beforeprint",()=>{waiting.forEach(el=>el.classList.remove("rv"));waiting=[]});
 })();
+
+/* closing call to action: the faces pop in and Rahul "types" once the section is on screen; picking a need fills the
+   hidden field and starts the visitor's line; the form opens the contact page with both filled in */
+(()=>{document.querySelectorAll(".cta3").forEach(sec=>{
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){sec.classList.add("is-armed");
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.add("is-live");io.disconnect()}},{threshold:.3});io.observe(sec)}
+  const form=sec.querySelector("form");if(!form)return;const need=form.querySelector("[name=need]"),msg=form.querySelector("textarea"),picks=[...form.querySelectorAll("[data-need]")];
+  picks.forEach(b=>b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true",old=picks.find(x=>x.getAttribute("aria-pressed")==="true");
+    picks.forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",String(on));need.value=on?b.dataset.need:"";
+    const v=msg.value.trim();if(on&&(!v||(old&&v===old.dataset.start.trim())))msg.value=b.dataset.start;if(!on&&old&&v===old.dataset.start.trim())msg.value="";
+    msg.focus();msg.setSelectionRange(msg.value.length,msg.value.length)}))})})();
+/* cta3-send: the contact card sends to Rahul. No mail service is connected yet, so it opens the visitor's email app
+   with the need, the line, their name and email and the page they were on filled in, then says so in the card. */
+(()=>{document.querySelectorAll(".cta3-card").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();
+  if(!f.reportValidity())return;const d=new FormData(f),name=d.get("name").trim(),need=d.get("need");
+  const lines=[`Name: ${name}`,`Email: ${d.get("email").trim()}`];if(need)lines.push(`Needs: ${need}`);lines.push(`Page: ${document.title}`,"",d.get("msg").trim());
+  location.href="mailto:hello@webrahul.com?subject="+encodeURIComponent((need?need+" project":"New project")+" from "+name)+"&body="+encodeURIComponent(lines.join("\n"));
+  f.classList.add("is-sent")}))})();
 
 
 /* ===================== inner pages ===================== */
@@ -448,6 +500,12 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
     f.classList.add("is-sent");});
 })();
 
+/* blog post: the "On this page" list marks the section being read */
+(()=>{const toc=document.querySelector(".bl-toc");if(!toc||!("IntersectionObserver" in window))return;
+const map=new Map([...toc.querySelectorAll("a")].map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cur&&cur.classList.remove("is-on");cur=map.get(e.target.id)||null;cur&&cur.classList.add("is-on")}),{rootMargin:"-15% 0px -70% 0px"});
+map.forEach((a,id)=>{const h=document.getElementById(id);if(h)io.observe(h)})})();
+
 
 /* service page story. Wide, tall screens: the section is pinned and its scroll progress picks the step (the stepper
    opens it, finished steps are marked done, the stage plays its screen); a step title scrolls to that step.
@@ -481,4 +539,223 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
   const boxes=[...ss.querySelectorAll(".ss-stage-in,.ss-inline")];
   if("ResizeObserver" in window){const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));boxes.forEach(b=>ro.observe(b))}
   const fitAll=()=>boxes.forEach(fit);addEventListener("resize",fitAll);fitAll();
+})();
+
+/* Booking page (/book/), markup in book.py. Steps: day and time -> details -> booked.
+   Every day is open; the visitor picks any start time on a clock (5-minute steps, at least an hour from now).
+   FRONT END ONLY for now. The two calls below are where the calendar API plugs in; they already behave like network
+   calls (each month loads once, with a "Checking times…" state), so nothing else here needs to change:
+     getBusy(from,to)   -> Rahul's busy times in that range, as [[start,end],…] in ms (e.g. Cal.com /v2/calendars/busy-times)
+     sendBooking(data)  -> create the booking (e.g. Cal.com POST /v2/bookings) */
+(()=>{const root=document.getElementById("booking");if(!root)return;
+const CONFIG={length:30,               // a 30-minute call
+  notice:60,ahead:60,                  // at least 1 hour from now, up to 60 days ahead
+  start:[10,0]};                       // the time the clock shows first, when it is free
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,MIN=6e4,DAY=864e5;
+const getBusy=(from,to)=>new Promise(r=>setTimeout(()=>r([]),RM?0:450));
+const sendBooking=data=>new Promise(r=>setTimeout(()=>r({ok:true,data}),RM?150:900));
+
+const $=(s,el=root)=>el.querySelector(s),$$=(s,el=root)=>[...el.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem("wr-bk-"+k)}catch(e){return null}},set(k,v){try{localStorage.setItem("wr-bk-"+k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+
+/* ---------- time zone (found for you) and formats ---------- */
+const guess=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch(e){return"UTC"}})();
+const valid=z=>{try{new Intl.DateTimeFormat("en",{timeZone:z});return true}catch(e){return false}};
+let tz=store.get("tz");if(!tz||!valid(tz))tz=valid(guess)?guess:"UTC";
+const h12=(()=>{try{return/h1[12]/.test(new Intl.DateTimeFormat(undefined,{hour:"numeric"}).resolvedOptions().hourCycle||"h23")}catch(e){return true}})();
+const F=new Map(),fm=(loc,o)=>{const k=loc+JSON.stringify(o)+tz;if(!F.has(k))F.set(k,new Intl.DateTimeFormat(loc,{timeZone:tz,...o}));return F.get(k)};
+const ampm=s=>s.replace(/\s?AM$/," am").replace(/\s?PM$/," pm");
+const keyOf=at=>fm("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(at);
+const timeOf=at=>ampm(fm(h12?"en-US":"en-GB",{hour:"numeric",minute:"2-digit",hour12:h12}).format(at));
+const dayOf=at=>fm("en-GB",{weekday:"long",day:"numeric",month:"long"}).format(at);
+const keyDate=k=>{const[y,m,d]=k.split("-").map(Number);return Date.UTC(y,m-1,d,12)};
+const kf=o=>new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",...o});
+const keyLabel=k=>kf({weekday:"long",day:"numeric",month:"long"}).format(keyDate(k));
+const OLD={Calcutta:"Kolkata",Saigon:"Ho Chi Minh",Kiev:"Kyiv",Rangoon:"Yangon",Katmandu:"Kathmandu",Godthab:"Nuuk"};   // old names some browsers still report
+const city=z=>{if(z==="UTC")return"UTC";const c=z.split("/").pop();return(OLD[c]||c).replace(/_/g," ")};
+const region=z=>z.includes("/")?z.split("/")[0].replace(/_/g," "):"Coordinated Universal Time";
+const OFF=new Map(),offOf=z=>{if(!OFF.has(z)){let v="";try{v=new Intl.DateTimeFormat("en-US",{timeZone:z,timeZoneName:"shortOffset"}).formatToParts(Date.now()).find(p=>p.type==="timeZoneName").value}catch(e){}OFF.set(z,v==="GMT"?"GMT+0":v)}return OFF.get(z)};
+/* a wall time in the visitor's zone -> ms (two passes, so daylight-saving days come out right) */
+const offAt=ms=>{const p=fm("en-US",{hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(ms),g=t=>+p.find(x=>x.type===t).value;
+  return Date.UTC(g("year"),g("month")-1,g("day"),g("hour")%24,g("minute"))-Math.floor(ms/MIN)*MIN};
+const toUtc=(k,h,m)=>{const[y,mo,d]=k.split("-").map(Number),g=Date.UTC(y,mo-1,d,h,m);return g-offAt(g-offAt(g))};
+
+/* ---------- state ---------- */
+let view=null,day=null,loading=false,busyR=[],H=10,M=0,AP="am",mode="h",pick=null,booked=null;
+const cache=new Map(),STEPS=[0,5,10,15,20,25,30,35,40,45,50,55];
+const earliest=()=>Date.now()+CONFIG.notice*MIN,latest=()=>Date.now()+CONFIG.ahead*DAY;
+const free=at=>at>=earliest()&&at<=latest()&&!busyR.some(([s,e])=>at<e&&at+CONFIG.length*MIN>s);
+const dayOpen=k=>toUtc(k,23,55)>=earliest()&&toUtc(k,0,0)<=latest();
+const h24=(h=H,ap=AP)=>h%12+(ap==="pm"?12:0);
+const cur=()=>day?toUtc(day,h24(),M):null;
+const monthOf=k=>{const[y,m]=k.split("-").map(Number);return{y,m:m-1}};
+const cmpM=(a,b)=>(a.y-b.y)*12+(a.m-b.m);
+const shift=(v,n)=>{const t=v.y*12+v.m+n;return{y:Math.floor(t/12),m:t%12}};
+const lo=()=>monthOf(keyOf(Date.now())),hi=()=>monthOf(keyOf(latest()));
+const prefix=v=>`${v.y}-${pad(v.m+1)}-`;
+const daysIn=v=>new Date(Date.UTC(v.y,v.m+1,0)).getUTCDate();
+const openIn=v=>{const out=[];for(let d=1;d<=daysIn(v);d++){const k=prefix(v)+pad(d);if(dayOpen(k))out.push(k)}return out};
+
+/* ---------- the month ---------- */
+const days=$("#bkDays");
+function renderCal(){const{y,m}=view,first=Date.UTC(y,m,1),lead=(new Date(first).getUTCDay()+6)%7;
+  $("#bkMonth").textContent=kf({month:"long",year:"numeric"}).format(first);
+  const today=keyOf(Date.now()),open=loading?[]:openIn(view),tab=open.includes(day)?day:open[0];let h="";
+  for(let i=0;i<lead;i++)h+='<span class="bk-d is-pad" aria-hidden="true"></span>';
+  for(let d=1;d<=daysIn(view);d++){const k=prefix(view)+pad(d),t=k===today?" is-today":"";
+    h+=open.includes(k)?`<button type="button" class="bk-d${t}" data-day="${k}" aria-pressed="${k===day}" tabindex="${k===tab?0:-1}" aria-label="${keyLabel(k)}${k===today?", today":""}">${d}</button>`
+       :`<span class="bk-d is-off${t}" aria-hidden="true">${d}</span>`}
+  days.innerHTML=h;days.setAttribute("aria-busy",String(loading));
+  $('[data-nav="-1"]').disabled=loading||cmpM(view,lo())<=0;$('[data-nav="1"]').disabled=loading||cmpM(view,hi())>=0}
+async function goMonth(v,keep){view=v;loading=true;root.classList.add("is-loading");renderCal();renderClock();
+  const k=v.y*12+v.m;if(!cache.has(k))cache.set(k,getBusy(Date.UTC(v.y,v.m,1)-14*36e5,Date.UTC(v.y,v.m+1,1)+14*36e5));   /* wide enough for any zone */
+  const got=await cache.get(k);busyR=busyR.concat(got);loading=false;root.classList.remove("is-loading");
+  const open=openIn(v);if(!(keep&&open.includes(day)))day=open[0]||null;fixTime();renderCal();renderClock()}
+const setUrl=k=>{try{const u=new URL(location.href);u.searchParams.set("date",k);history.replaceState(history.state,"",u)}catch(e){}};
+function selectDay(k,focus){day=k;fixTime();renderCal();renderClock();setUrl(k);
+  if(focus)days.querySelector(`[data-day="${k}"]`)?.focus({preventScroll:true});
+  if(innerWidth<901){const c=$(".bk-clock"),r=c.getBoundingClientRect();if(r.top>innerHeight*.7)c.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}}
+days.addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b)selectDay(b.dataset.day,true)});
+days.addEventListener("keydown",e=>{const b=e.target.closest("[data-day]");if(!b)return;
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!step&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
+  const all=$$("[data-day]",days).map(x=>x.dataset.day);let to;
+  if(e.key==="Home")to=all[0];else if(e.key==="End")to=all[all.length-1];
+  else{const target=new Date(keyDate(b.dataset.day)+step*DAY).toISOString().slice(0,10);to=step>0?all.find(k=>k>=target):[...all].reverse().find(k=>k<=target)}
+  if(to){$$("[data-day]",days).forEach(x=>x.tabIndex=x.dataset.day===to?0:-1);days.querySelector(`[data-day="${to}"]`).focus()}});
+$$(".bk-nav").forEach(b=>b.addEventListener("click",()=>{if(!b.disabled)goMonth(shift(view,+b.dataset.nav))}));
+
+/* ---------- the clock: tap or drag the dial, hours then minutes ---------- */
+const nums=$("#bkNums"),dial=$("#bkDial");
+const hourOk=(h,ap=AP)=>!!day&&STEPS.some(m=>free(toUtc(day,h24(h,ap),m)));
+const minOk=m=>!!day&&free(toUtc(day,h24(),m));
+const apOk=ap=>!!day&&[12,1,2,3,4,5,6,7,8,9,10,11].some(h=>hourOk(h,ap));
+const setWall=(hh,mm)=>{H=hh%12||12;AP=hh<12?"am":"pm";M=mm};
+function fixTime(){if(!day||free(cur()))return;                    /* keep the visitor's time when it still fits */
+  if(free(toUtc(day,...CONFIG.start)))return setWall(...CONFIG.start);
+  for(const s of[15,5])for(let t=0;t<1440;t+=s)if(free(toUtc(day,t/60|0,t%60)))return setWall(t/60|0,t%60)}
+function renderClock(){const ready=!loading&&!!day,vals=mode==="h"?[12,1,2,3,4,5,6,7,8,9,10,11]:STEPS;
+  $("#bkDayH").textContent=loading?"Checking times…":day?keyLabel(day):"No open days this month";
+  $("#bkHourV").textContent=H;$("#bkMinV").textContent=pad(M);
+  $$(".bk-seg").forEach(s=>{s.setAttribute("aria-pressed",String(s.dataset.mode===mode));s.disabled=!ready});
+  $$(".bk-ampm button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.ap===AP));b.disabled=!ready||!apOk(b.dataset.ap)});
+  nums.setAttribute("aria-label",mode==="h"?"Hours":"Minutes");
+  nums.innerHTML=vals.map((v,i)=>{const a=i*Math.PI/6,x=50+40*Math.sin(a),y=50-40*Math.cos(a),on=v===(mode==="h"?H:M),ok=ready&&(mode==="h"?hourOk(v):minOk(v));
+    return `<button type="button" class="bk-n" data-v="${v}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" aria-pressed="${on}"${ok?"":" disabled"} aria-label="${mode==="h"?v+" o'clock":pad(v)+" minutes"}">${mode==="h"?v:pad(v)}</button>`}).join("");
+  dial.style.setProperty("--a",vals.indexOf(mode==="h"?H:M)*30+"deg");dial.classList.toggle("is-off",!ready);
+  const at=cur(),ok=ready&&free(at);
+  $("#bkClockMsg").textContent=!ready?"":ok?`${timeOf(at)} – ${timeOf(at+CONFIG.length*MIN)}, ${city(tz)} time`:"That time has passed. Pick a later time.";
+  $("#bkClockMsg").classList.toggle("is-bad",ready&&!ok);
+  renderAside()}
+function setVal(v){if(mode==="h"){if(!hourOk(v))return;H=v;if(!minOk(M)){const m=STEPS.find(minOk);if(m!=null)M=m}}else{if(!minOk(v))return;M=v}renderClock()}
+let drag=false;
+const fromPoint=e=>{const r=dial.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.12)return;
+  let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;const i=Math.round(a/30)%12;setVal(mode==="h"?(i||12):i*5)};
+dial.addEventListener("pointerdown",e=>{if(loading||!day||e.button>0)return;drag=true;dial.setPointerCapture(e.pointerId);fromPoint(e);e.preventDefault()});
+dial.addEventListener("pointermove",e=>{if(drag)fromPoint(e)});
+const endDrag=()=>{if(!drag)return;drag=false;if(mode==="h")setTimeout(()=>{mode="m";renderClock()},RM?0:160)};
+dial.addEventListener("pointerup",endDrag);dial.addEventListener("pointercancel",()=>{drag=false});
+nums.addEventListener("click",e=>{if(e.detail)return;const b=e.target.closest("[data-v]");if(!b)return;   /* keyboard: Enter or Space on a number */
+  setVal(+b.dataset.v);if(mode==="h"){mode="m";renderClock();nums.querySelector('[aria-pressed="true"]')?.focus()}});
+$$(".bk-seg").forEach(s=>{s.addEventListener("click",()=>{mode=s.dataset.mode;renderClock()});
+  s.addEventListener("keydown",e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();mode=s.dataset.mode;
+    if(mode==="h"){let h=H;for(let i=0;i<12;i++){h=(h+d+11)%12+1;if(hourOk(h)){setVal(h);break}}}
+    else{let m=M;for(let i=0;i<12;i++){m=(m+d*5+60)%60;if(minOk(m)){setVal(m);break}}}renderClock()})});
+$$(".bk-ampm button").forEach(b=>b.addEventListener("click",()=>{AP=b.dataset.ap;
+  if(!free(cur())){for(let t=0;t<720;t+=15){const hh=h24(12,AP)+(t/60|0);if(free(toUtc(day,hh,t%60))){setWall(hh,t%60);break}}}renderClock()}));
+
+/* ---------- "Your call": fills in as you pick ---------- */
+function renderAside(){const at=pick||(root.dataset.step==="date"&&!loading&&day&&free(cur())?cur():null);
+  $$("[data-f=day]").forEach(x=>x.textContent=at?dayOf(at):day&&!loading?keyLabel(day):"Pick a day");
+  $$("[data-f=time]").forEach(x=>x.textContent=at?`${timeOf(at)} – ${timeOf(at+CONFIG.length*MIN)}`:"Pick a time");
+  $$("[data-f=tz]").forEach(x=>x.textContent=`${city(tz)} time (${offOf(tz)})`);
+  $("#bkGo").disabled=!at}
+$("#bkGo").addEventListener("click",()=>{const at=cur();if(!at||!free(at))return;pick=at;toDetails()});
+
+/* ---------- time zone: shown as one line, Change opens a search ---------- */
+const tzBtn=$("#bkTzBtn"),pop=$("#bkTzPop"),q=$("#bkTzQ"),list=$("#bkTzList");
+const ZONES=(()=>{let z=[];try{z=Intl.supportedValuesOf("timeZone")}catch(e){}
+  if(!z.length)z=["UTC","Europe/London","Europe/Dublin","Europe/Paris","Europe/Berlin","Europe/Zurich","Europe/Vienna","Europe/Amsterdam","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Toronto","America/Sao_Paulo","Asia/Dubai","Asia/Kolkata","Asia/Dhaka","Asia/Singapore","Asia/Tokyo","Australia/Sydney"];
+  if(!z.includes("UTC"))z.push("UTC");return z})();
+let act=0,shown=[];
+function renderTz(){$("#bkTzLabel").textContent=`${city(tz)} time (${offOf(tz)})`}
+function renderZones(){const s=q.value.trim().toLowerCase().replace(/\s+/g,"_"),nowT=Date.now();
+  const lead=[tz,guess].filter((z,i,a)=>a.indexOf(z)===i);
+  shown=(s?ZONES.filter(z=>z.toLowerCase().includes(s)||city(z).toLowerCase().replace(/ /g,"_").includes(s)||offOf(z).toLowerCase().replace(/\s/g,"").includes(s)):[...lead,...ZONES.filter(z=>!lead.includes(z))]).slice(0,200);
+  act=Math.min(act,Math.max(0,shown.length-1));
+  list.innerHTML=shown.length?shown.map((z,i)=>{let t="";try{t=ampm(new Intl.DateTimeFormat(h12?"en-US":"en-GB",{timeZone:z,hour:"numeric",minute:"2-digit",hour12:h12}).format(nowT))}catch(e){}
+    return `<li role="option" id="bkz${i}" data-tz="${esc(z)}" aria-selected="${z===tz}" class="${i===act?"is-act":""}"><b>${esc(city(z))}${z===guess&&!s?" · your device":""}</b><small>${esc(region(z))} · ${offOf(z)}</small><time>${t}</time></li>`}).join("")
+    :'<li class="bk-none" role="option" aria-disabled="true">No time zone matches that. Try a big city near you.</li>';
+  q.setAttribute("aria-activedescendant",shown.length?"bkz"+act:"")}
+const openTz=()=>{pop.hidden=false;tzBtn.setAttribute("aria-expanded","true");q.value="";act=0;renderZones();q.focus({preventScroll:true})};
+const closeTz=(back=true)=>{if(pop.hidden)return;pop.hidden=true;tzBtn.setAttribute("aria-expanded","false");if(back)tzBtn.focus()};
+const setTz=z=>{tz=z;store.set("tz",z);F.clear();closeTz();if(!openIn(view).includes(day))day=openIn(view)[0]||null;fixTime();renderTz();renderCal();renderClock()};
+tzBtn.addEventListener("click",()=>pop.hidden?openTz():closeTz());
+q.addEventListener("input",()=>{act=0;renderZones()});
+q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();act=Math.max(0,Math.min(shown.length-1,act+(e.key==="ArrowDown"?1:-1)));
+    $$("li",list).forEach((li,i)=>li.classList.toggle("is-act",i===act));q.setAttribute("aria-activedescendant","bkz"+act);list.children[act]?.scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();if(shown[act])setTz(shown[act])}
+  else if(e.key==="Escape"){e.preventDefault();closeTz()}});
+list.addEventListener("click",e=>{const li=e.target.closest("[data-tz]");if(li)setTz(li.dataset.tz)});
+document.addEventListener("pointerdown",e=>{if(!pop.hidden&&!pop.contains(e.target)&&!tzBtn.contains(e.target))closeTz(false)});
+
+/* ---------- steps and browser back ---------- */
+function show(step,how="push"){root.dataset.step=step;closeTz(false);if(step==="date")pick=null;
+  $$(".bk-step").forEach(s=>{const on=s.dataset.s===step;s.hidden=!on;if(on){s.classList.remove("is-in");void s.offsetWidth;s.classList.add("is-in")}});
+  if(how==="push")history.pushState({bk:step},"");else if(how==="replace")history.replaceState({bk:step},"");
+  renderAside();
+  const r=root.getBoundingClientRect(),top=parseFloat(getComputedStyle(root).scrollMarginTop)||0;
+  if(r.top<top-2||r.top>innerHeight*.5)root.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
+  $(`.bk-step[data-s="${step}"] [data-focus]`)?.focus({preventScroll:true})}
+function toDetails(){if(!pick)return;show("details");setTimeout(()=>{const n=$("#bkName");if(!n.value&&innerWidth>767)n.focus({preventScroll:true})},RM?0:320)}
+root.addEventListener("click",e=>{const t=e.target.closest("[data-goto]");if(!t)return;
+  root.dataset.step==="details"&&history.state?.bk==="details"?history.back():show(t.dataset.goto)});
+addEventListener("popstate",e=>{const s=e.state?.bk;if(!s)return;
+  if(s==="done"&&booked){pick=booked.at;show("done","none")}else if(s==="details"&&!booked&&free(cur())){pick=cur();show("details","none")}else{booked=null;show("date","none");renderClock()}});
+history.replaceState({bk:"date"},"");
+
+/* ---------- details ---------- */
+const form=$(".bk-s2"),nameEl=$("#bkName"),mailEl=$("#bkMail");
+const field=(el,ok,msg)=>{const f=el.closest(".bk-field");f.classList.toggle("is-bad",!ok);el.setAttribute("aria-invalid",String(!ok));f.querySelector(".bk-err").textContent=ok?"":msg;return ok};
+const checkName=()=>field(nameEl,nameEl.value.trim().length>1,"Please add your name.");
+const checkMail=()=>field(mailEl,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailEl.value.trim()),mailEl.value.trim()?"That email doesn't look right. Check for typos.":"Please add your email, so the invite reaches you.");
+[[nameEl,checkName],[mailEl,checkMail]].forEach(([el,fn])=>{el.addEventListener("blur",()=>{if(el.value.trim())fn()});el.addEventListener("input",()=>{if(el.closest(".bk-field").classList.contains("is-bad"))fn()})});
+form.addEventListener("submit",async e=>{e.preventDefault();$(".bk-fail").hidden=true;
+  const okN=checkName(),okM=checkMail();if(!okN||!okM){(okN?mailEl:nameEl).focus();return}
+  const btn=$(".bk-confirm"),lbl=$(".bk-lbl",btn);btn.classList.add("is-busy");btn.setAttribute("aria-busy","true");lbl.textContent="Booking…";
+  const data={start:new Date(pick).toISOString(),end:new Date(pick+CONFIG.length*MIN).toISOString(),timeZone:tz,
+    name:nameEl.value.trim(),email:mailEl.value.trim(),note:$("#bkNote").value.trim()};
+  try{const r=await sendBooking(data);if(!r||!r.ok)throw new Error("not booked");
+    booked={...data,at:pick};busyR.push([pick,pick+CONFIG.length*MIN]);renderDone();show("done","replace")}   /* that time is taken now */
+  catch(err){$(".bk-fail").hidden=false}
+  finally{btn.classList.remove("is-busy");btn.removeAttribute("aria-busy");lbl.textContent="Confirm booking"}});
+
+/* ---------- booked, with add-to-calendar ---------- */
+const TITLE="Project call with Rahul (WebRahul)";
+const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+function renderDone(){const b=booked,end=b.at+CONFIG.length*MIN,first=b.name.split(/\s+/)[0];
+  const about=`30-minute project call with Rahul Das, WebRahul.${b.note?"\nNote: "+b.note:""}\nQuestions: hello@webrahul.com`;
+  $("#bkDoneH").textContent=`You're booked, ${first}.`;
+  $("#bkDoneP").innerHTML=`The invite with the Google Meet link is on its way to <b>${esc(b.email)}</b>.`;
+  $("#bkGcal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(TITLE)+"&dates="+stamp(b.at)+"/"+stamp(end)+"&details="+encodeURIComponent(about)+"&location="+encodeURIComponent("Google Meet");
+  $("#bkIcs").onclick=()=>{const fold=s=>s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WebRahul//Booking//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+      `UID:${stamp(b.at)}-${b.email.replace(/[^a-z0-9]/gi,"")}@webrahul.com`,`DTSTAMP:${stamp(Date.now())}`,`DTSTART:${stamp(b.at)}`,`DTEND:${stamp(end)}`,
+      `SUMMARY:${fold(TITLE)}`,`DESCRIPTION:${fold(about)}`,"LOCATION:Google Meet","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="webrahul-call.ics";document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
+
+/* the header's Book a call button scrolls to the card on this page */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-book]");if(!t||root.contains(t))return;e.preventDefault();
+  if(root.dataset.step==="details")show("date");root.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},true);
+
+/* ---------- start: this month (or the ?date= one); an empty month moves on ---------- */
+renderTz();
+(async()=>{let want=null;try{want=new URLSearchParams(location.search).get("date")}catch(e){}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(want||""))want=null;
+  let v=want?monthOf(want):lo();if(cmpM(v,lo())<0||cmpM(v,hi())>0){v=lo();want=null}
+  await goMonth(v);
+  if(want&&dayOpen(want)){day=want;fixTime();renderCal();renderClock()}
+  else if(!day&&cmpM(view,hi())<0)await goMonth(shift(view,1))})();
 })();
