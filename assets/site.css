@@ -3268,6 +3268,71 @@ html #wr .fw-col li a:hover{color:var(--wr-lime)}
 #wr .mshell .mega .feat .s{font:400 var(--wr-small)/1.5 var(--wr-font);color:var(--wr-ink-2)}
 #wr .mnav>a:not(.btn){font:500 var(--wr-h3)/1.2 var(--wr-font);letter-spacing:-.02em}
 
+/* ---------- phone pass (3 Dec 2026), from an iPhone review: ----------
+   1 header: equal insets, a borderless menu button the height of "Book a call"
+   2 a page-coloured band behind the floating header once the page scrolls, so content never shows above it
+   3 menu: the page behind is dimmed and locked (home.js), no stuck hover colour on touch screens
+   4 hero: both proof lines start at the same point, and the main button fits the first phone screen
+   5 swipe rows run to the screen edges
+   6 the chat button is smaller on phones and steps aside while scrolling down (home.js)
+   7 no text under the small token; links get 44px tap areas without moving anything */
+#wr::before{content:"";position:fixed;inset:0 0 auto;height:112px;z-index:99;background:var(--wr-bg);opacity:0;pointer-events:none;transition:opacity .2s ease}
+html.wr-scrolled #wr::before{opacity:1}
+html.wr-menu-on{overflow:hidden}
+@media (hover:none){html #wr .mnav a:hover{background:none}}
+html #wr .hdr .logo{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:767px){
+  #wr::before{height:80px}
+  html #wr .hdr>.wrap{padding:0 4px 0 12px;gap:4px}
+  html #wr .hdr .burger{width:44px;height:40px;border:0;border-radius:10px;background:transparent}
+  html #wr .hdr #bookBtn{min-height:40px;height:40px}
+  /* hero */
+  html #wr #hero .hero-photo{padding-top:96px}
+  html #wr #hero .hp-proof{display:grid;gap:12px;margin-bottom:20px}
+  html #wr #hero .hp-unit{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
+  html #wr #hero .hp-stack>*{width:32px;height:32px}
+  html #wr #hero .hp-stack>*+*{margin-left:-8px}
+  html #wr #hero .hero-copy>h1{margin-bottom:16px}
+  html #wr #hero .hero-copy>.lead{margin-bottom:28px}
+  /* swipe rows to the screen edges */
+  html #wr #industries .ft-grid{width:auto}
+  html #wr .wkx-tabs{margin:12px calc(-1 * var(--wr-gutter)) 0;padding:4px var(--wr-gutter);scroll-padding-inline:var(--wr-gutter)}
+  html #wr #reviews .rv-railwrap{margin-left:0}
+  html #wr #reviews .rail{padding-left:var(--wr-gutter);scroll-padding-left:var(--wr-gutter)}
+  /* chat button */
+  html #wr .ai-dock .ai-fab{padding:4px;border-radius:50%}
+  html #wr .ai-dock .ai-fab>.av{width:44px;height:44px}
+  html #wr .ai-dock .ai-fab>.av img{width:40px;height:40px}
+}
+@media (max-width:389px){
+  html #wr #hero .hp-unit{grid-template-columns:80px minmax(0,1fr)}
+  html #wr #hero .hero-copy>.lead{font-size:var(--wr-body)}
+}
+html #wr .ai-dock.scrolldn{transform:translateY(150px);opacity:0;pointer-events:none}
+/* the smallest text is the small token */
+html #wr :is(.hp-txt,.pr-stats li>span,.hw-cap .hw-txt b,.fstat span,.fsb span,.gt-tag,.bay-l span,.tile .nm,.pinlab,.rank .hd span,.rk-n small,.who span,.wy-us .c span){font-size:var(--wr-small)}
+/* 44px tap areas; the negative margin keeps every line where it was */
+html #wr :is(.svx-more,.bl-back){display:inline-flex;align-items:center;padding-block:12px;margin-block:-12px}
+html #wr :is(.fw-col li a,.fw-bot nav a,.ct-ways a){display:inline-block;padding-block:9px;margin-block:-9px}
+html #wr #hero :is(.pr-stats li>span,.hw-cap .hw-txt b),html #wr #reviews .rv-foot>span{font-size:var(--wr-small)}
+html #wr .fw-bot nav a{padding-inline:8px;margin-inline:-8px}
+/* phone pass, round 2: the menu icon sat at the left of its 44px button (28px from the edge against the logo's 13px);
+   it now sits at the button's right edge. Menu links get no fill on hover (under a pointer it read as a stuck selection),
+   only the green text, and only where there is a real pointer. The map card's text is on the scale. */
+@media (max-width:767px){
+  html #wr .hdr>.wrap{padding:0 9px 0 12px}
+  html #wr .hdr .burger{width:40px;height:40px;padding:0;justify-content:flex-end;align-items:center}
+}
+html #wr .mnav a:hover{background:none}
+@media (hover:hover){html #wr .mnav a:not(.btn):hover{color:var(--wr-green)}}
+html #wr .rc-card :is(.rc-svc,.rc-place,.rc-go,.rc-bar span){font-size:var(--wr-small)}
+html #wr .rc-bar{height:32px}
+html #wr .rc-go{display:inline-flex;align-items:center;padding-block:12px;margin-block:-12px}
+/* iPhone: Safari lets a page be swiped sideways unless the root clips too (body alone is not enough there), and it zooms
+   into any field under 16px when tapped, leaving the page zoomed and shifted. hidden first for Safari before 16. */
+html{overflow-x:hidden;overflow-x:clip}
+@media (max-width:767px){html #wr :is(input,textarea,select){font-size:max(16px,1em)}}
+
 /* ============================================================================================
    WebRahul inner pages: case studies, case-study index, services, about, testimonials, contact.
    Built on the homepage design system (wr-system tokens, buttons, header, footer). No eyebrow

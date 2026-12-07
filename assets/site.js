@@ -38,7 +38,8 @@ const openMega=i=>{
  items.forEach((o,n)=>{const on=n===i;o.li.classList.toggle("open",on);o.btn.setAttribute("aria-expanded",String(on));o.panel.classList.toggle("is-active",on)});
  positionPanels();shell.scrollTop=0;shell.classList.add("on");hdr.classList.add("mega-open");veil.classList.add("on");
 };
-const closeMenus=()=>{closeMega();$("#mnav").classList.remove("on");$("#burger").setAttribute("aria-expanded","false")};
+const setMnav=on=>{const m=$("#mnav"),b=$("#burger");if(!m||!b)return;m.classList.toggle("on",on);b.setAttribute("aria-expanded",on);b.setAttribute("aria-label",on?"Close menu":"Open menu");b.querySelector("use")?.setAttribute("href",on?"#x":"#menu");const book=$("#book")?.classList.contains("on");veil.classList.toggle("on",on||book||shell.classList.contains("on"));document.documentElement.classList.toggle("wr-menu-on",on);if(on)lenis?.stop();else if(!book)lenis?.start()};
+const closeMenus=()=>{closeMega();setMnav(false)};
 const scheduleClose=()=>{clearTimeout(closeT);if(!pinned&&!shell.contains(document.activeElement))closeT=setTimeout(closeMega,180)};
 items.forEach((o,i)=>{
  o.btn.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")openMega(i)});
@@ -59,9 +60,12 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){
 }});
 addEventListener("resize",()=>{
  if(innerWidth<=1100)closeMega();
- else{$("#mnav").classList.remove("on");$("#burger").setAttribute("aria-expanded","false")}
+ else setMnav(false)
 });
-$("#burger").addEventListener("click",()=>{const on=!$("#mnav").classList.contains("on");closeMenus();$("#mnav").classList.toggle("on",on);$("#burger").setAttribute("aria-expanded",on)});
+$("#burger").addEventListener("click",()=>{const on=!$("#mnav").classList.contains("on");closeMega();setMnav(on)});
+$("#mnav").addEventListener("click",e=>{if(e.target.closest("a"))setMnav(false)});
+/* the band behind the floating header shows once the page moves; on phones the chat button steps aside while scrolling down */
+(()=>{const root=document.documentElement,dock=$("#aiDock");let y0=scrollY;const upd=()=>{const y=scrollY;root.classList.toggle("wr-scrolled",y>4);if(dock&&Math.abs(y-y0)>8){dock.classList.toggle("scrolldn",innerWidth<768&&y>y0&&!$("#ai")?.classList.contains("on"));y0=y}};addEventListener("scroll",upd,{passive:true});upd()})();
 
 /* booking: Google Calendar appointment schedule, embedded in a small card.
    Paste the booking page link here (Google Calendar > the appointment schedule > Share > Website embed, copy the src).
