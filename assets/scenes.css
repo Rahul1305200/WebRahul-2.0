@@ -1672,3 +1672,14 @@
 #wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-wd-6-up .ssc-wd-sw>:first-child{animation:ssc-wd-6-ua var(--ssc-loop) ease-in infinite}
 #wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-wd-6-up .ssc-wd-sw>:last-child{animation:ssc-wd-6-ub var(--ssc-loop) var(--ssc-wd-out) infinite}
 #wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-wd-6 .ssc-cursor{animation:ssc-wd-6-cur var(--ssc-loop) var(--ssc-wd-io) infinite}
+
+/* eCommerce scene 1, never empty (7 Dec 2026): the rows stay on screen the whole loop and only the amounts
+   fade in one by one, so the card never shows an empty frame. No borders or dividers (no-lines rule). */
+#wr .ssc-ec-1-rows{border:0;background:var(--wr-soft)}
+#wr .ssc-ec-1-r+.ssc-ec-1-r,#wr .ssc-ec-1-tot{border-top:0}
+#wr .ssc-ec-1-v,#wr .ssc-ec-1-tot b{display:inline-block}
+#wr :is(.ss-scene.is-on,.ss-step.is-on) :is(.ssc-ec-1-r1,.ssc-ec-1-r2,.ssc-ec-1-r3,.ssc-ec-1-tot){animation:none;opacity:1;transform:none}
+#wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-ec-1-r1 .ssc-ec-1-v{animation:ssc-ec-1-r1 var(--ssc-loop) cubic-bezier(.16,1,.3,1) infinite}
+#wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-ec-1-r2 .ssc-ec-1-v{animation:ssc-ec-1-r2 var(--ssc-loop) cubic-bezier(.16,1,.3,1) infinite}
+#wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-ec-1-r3 .ssc-ec-1-v{animation:ssc-ec-1-r3 var(--ssc-loop) cubic-bezier(.16,1,.3,1) infinite}
+#wr :is(.ss-scene.is-on,.ss-step.is-on) .ssc-ec-1-tot b{animation:ssc-ec-1-tot var(--ssc-loop) ease infinite}

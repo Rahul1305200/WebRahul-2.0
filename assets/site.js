@@ -763,3 +763,43 @@ renderTz();
   if(want&&dayOpen(want)){day=want;fixTime();renderCal();renderClock()}
   else if(!day&&cmpM(view,hi())<0)await goMonth(shift(view,1))})();
 })();
+
+/* case study steps (7 Dec 2026): only a step in the middle of the screen animates; the dot runs while the list is visible */
+(()=>{const lists=document.querySelectorAll(".csx-steps");if(!lists.length||!("IntersectionObserver" in window))return;
+ lists.forEach(l=>{const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("is-live",e.isIntersecting)),{rootMargin:"-28% 0px -28% 0px"});
+  l.querySelectorAll(":scope>li").forEach(li=>io.observe(li));
+  new IntersectionObserver(([e])=>l.classList.toggle("is-on",e.isIntersecting)).observe(l)})})();
+
+/* keyword links (7 Dec 2026): in running text, the first mention of a service keyword on a page becomes a bold link to
+   that service (no underline). One link per service per page; never on the service's own page, in headings, buttons,
+   links, forms or the demo screens. */
+(()=>{const P=window.WR_HOME_ASSETS||"",here=location.pathname;
+ const MAP=[["services/ecommerce-automation/",[/\bWooCommerce\b/,/\beCommerce automation\b/i,/\babandoned carts?\b/i]],
+  ["services/api-automation/",[/\bautomations?\b/i,/\bn8n\b/,/\bAPI integrations?\b/i]],
+  ["services/web-apps/",[/\bCRM\b/,/\bweb apps?\b/i,/\bbooking systems?\b/i]],
+  ["services/website-design/",[/\bwebsite design\b/i,/\bWordPress\b/,/\bUI\/UX\b/]],
+  ["services/seo/",[/\bSEO\b/,/\bGEO\b/,/\bAEO\b/]]];
+ const skip="a,h1,h2,h3,h4,h5,button,label,form,nav,header,footer,[aria-hidden=true],.ssc,.ss-scene,.ss-inline,.csx-tool,.cta3,.hw-col,.mshell,.mnav";
+ const blocks=[...document.querySelectorAll("main p, main li")].filter(e=>!e.closest(skip));
+ for(const [path,list] of MAP){ if(here.includes("/"+path))continue;
+  let done=false;
+  for(const re of list){ if(done)break;
+   for(const el of blocks){ if(done)break;
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    let n; while((n=w.nextNode())){const m=re.exec(n.data); if(!m)continue;
+     const r=n.splitText(m.index); r.splitText(m[0].length);
+     const a=document.createElement("a"); a.className="kw"; a.href=P+path; a.textContent=r.data; r.replaceWith(a); done=true; break;}
+   }}}})();
+
+/* case study results: count each number up from its old value once the cards come on screen (7 Dec 2026) */
+(()=>{const els=document.querySelectorAll(".csx-res");if(!els.length)return;
+  const fmt=(b,v)=>(b.dataset.gPre||"")+Math.round(v).toLocaleString("en-US")+(b.dataset.gSuf||"");
+  const run=ul=>{ul.classList.add("is-grown");
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    ul.querySelectorAll("[data-g-to]").forEach(b=>{const a=+b.dataset.gFrom,z=+b.dataset.gTo;if(a===z)return;
+      const t0=performance.now(),d=1400;b.textContent=fmt(b,a);
+      const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);b.textContent=fmt(b,a+(z-a)*e);if(k<1)requestAnimationFrame(step)};
+      requestAnimationFrame(step)})};
+  if(!("IntersectionObserver" in window)){els.forEach(run);return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{rootMargin:"0px 0px -18% 0px"});
+  els.forEach(e=>io.observe(e))})();
