@@ -75,7 +75,7 @@ const BOOKING_URL=window.WR_BOOKING_URL||"";
 const BOOK_URL=document.getElementById("bookBtn")?.getAttribute("href")||"book/";
 (()=>{const book=$("#book"),btn=$("#bookBtn"),cal=$("#bkCal");if(!book)return;let opener=null,loaded=false;
   const url=BOOKING_URL.trim(),embed=url&&(/calendar\.google\.com\/calendar\/appointments/.test(url)&&!/[?&]gv=true/.test(url)?url+(url.includes("?")?"&":"?")+"gv=true":url);
-  if(!url){book.classList.add("no-cal");$("#bkSub").textContent="Message Rahul and he'll send you a time. He replies within 4 hours."}else $("#bkOpen").href=url;
+  if(!url){book.classList.add("no-cal");$("#bkSub").textContent="Message Rahul and he'll send you a time. He replies within 30 minutes."}else $("#bkOpen").href=url;
   const load=()=>{if(loaded||!url)return;loaded=true;const f=document.createElement("iframe");f.src=embed;f.title="Rahul's booking calendar";f.loading="eager";f.addEventListener("load",()=>cal.querySelector(".b-load")?.remove(),{once:true});cal.appendChild(f)};
   const first=()=>[...book.querySelectorAll("button,a[href],iframe")].find(x=>x.getClientRects().length&&!x.closest(".b-top"))||$("#bkX");
   const open=from=>{if(book.classList.contains("on"))return;closeMenus();closeAI();opener=from||btn;load();
@@ -271,67 +271,57 @@ $$("#mtxt .w,#mtxt .ic").forEach(w=>w.classList.add("on"));
    Answers come from WebRahul's own site copy (FAQ, services, process, contact). If a server endpoint is set in
    window.WR_AI_ENDPOINT (POST {messages} -> {reply}), questions go to the real AI instead. */
 const KB=[
- {k:"price cost budget how much quote rate charge expensive cheap",a:"Every project gets a clear number before anything starts. Simple n8n automations start around $150 to $300; websites and apps are quoted after a short call, with a free, no-pressure plan within 24 hours.",acts:1},
+ {k:"price cost budget how much quote rate charge expensive cheap",a:"Every project gets a clear number before anything starts. Simple n8n automations start around $150 to $300; websites and apps are quoted after a short call, with a reply within 30 minutes and a free, no-pressure plan.",acts:1},
  {k:"long time timeline weeks fast quick deadline how soon delivery",a:"A straightforward website usually takes 2 to 4 weeks. Something more complex with custom functionality or integrations can take 6 to 8 weeks. You get a realistic timeline before we start, not an optimistic one.",acts:1},
  {k:"figma design file existing designs",a:"Yes. Share your Figma file and it gets built out to match the design. If you don't have one yet, every page is designed in Figma and signed off by you before anything is built."},
  {k:"automation n8n zapier automate workflow make crm integration api",a:"WebRahul connects your tools so the busywork runs itself: n8n or Zapier automations, payments, CRM and API connections. Simple automations start around $150 to $300.",acts:1},
  {k:"wordpress elementor woocommerce shopify ecommerce store shop",a:"Yes: WordPress and Elementor sites, plus custom WooCommerce and Shopify stores that are fast, secure and conversion-focused, from product management and payment gateways to custom features."},
  {k:"app web app booking portal dashboard custom software system",a:"Custom web applications built around the way your business works: booking systems, payment flows, client portals, dashboards and internal tools, with live availability, automatic pricing and email notifications."},
  {k:"seo google rank search ranking traffic",a:"SEO covers technical optimization, content improvement and local search growth to help your business rank higher on Google. Every site is built SEO-ready and fast from the start."},
- {k:"support after launch maintenance retainer update fix",a:"You get 30 days of free support after launch. After that the relationship doesn't have to end: updates, fixes or new features, with a monthly retainer if you want Rahul to stay involved."},
+ {k:"support after launch maintenance retainer update fix",a:"The relationship doesn't have to end at launch: updates, fixes or new features, with a monthly retainer if you want Rahul to stay involved."},
  {k:"edit update myself technical code easy",a:"You don't need to know anything technical. You explain the problem in plain language, and after launch you can update text, images and pages yourself without touching code. Most clients are comfortable within the first day."},
  {k:"who team agency freelancer rahul work with talk contact person",a:"You work with Rahul directly, from first message to launch. Behind the scenes, specialists step in where they add the most value: Kanchon leads WordPress builds, Mostakim handles backend, Aziz covers UI/UX design and research, and Sabbir and Abdur Rahim take on full-stack development."},
- {k:"start begin get started hire book call meeting consultation",a:"Send a message with a rough idea of what you need. Rahul will ask a few questions, and if it looks like a good fit you'll jump on a short call to sort out the details. You'll hear back within 24 hours.",acts:1},
+ {k:"start begin get started hire book call meeting consultation",a:"Send a message with a rough idea of what you need. Rahul will ask a few questions, and if it looks like a good fit you'll jump on a short call to sort out the details. You'll hear back within 30 minutes.",acts:1},
  {k:"where based location country bangladesh dinajpur dhaka timezone remote",a:"WebRahul is based in Dinajpur, Bangladesh, and works with clients in 57+ countries, including the US, UK, Australia and Singapore. Location has never been a problem."},
- {k:"reviews rating experience projects portfolio clients trust proof",a:"1,500 projects and 1,000+ five-star reviews across Upwork and Fiverr. Case studies include Billings Roofing, Mag. Gerhard Lechner, Naudia Lorraine Skincare and Zoomies."},
- {k:"email phone whatsapp reach message",a:"Email hello@webrahul.com or call +880 1957-212007. Rahul replies within 4 hours.",acts:1},
+ {k:"reviews rating experience projects portfolio clients trust proof",a:"1,500 projects and 1,000+ five-star reviews across Upwork and Fiverr. Case studies include Billings Roofing, Mag. Gerhard Lechner, MYALCHE and Zoomies."},
+ {k:"email phone whatsapp reach message",a:"Email hello@webrahul.com or call +880 1957-212007. Rahul replies within 30 minutes.",acts:1},
 ];
 const SUG=["How much does a website cost?","How long does a project take?","Can you work from my Figma file?","Do you do automations?"];
 const body=$("#aiBody"),sugg=$("#aiSugg"),fab=$("#aiFab"),ai=$("#ai"),inp=$("#aiIn");let greeted=false,hist=[];
-const actions=`<div class="acts"><a href="mailto:hello@webrahul.com">Book a free call</a><a class="alt" href="mailto:hello@webrahul.com">Email Rahul</a></div>`;
+const icon=n=>`<img alt="" src="${$("#ai .ai-hd span img").getAttribute("src").replace("reply-time",n)}">`;
+const ICONS={"New website":"website-design","Online store":"ecommerce","Automation":"ai-automation","Web app":"web-app","SEO":"seo","A question":"faq","As soon as possible":"fast-delivery","In the next month":"timeline","Just exploring":"search","How much does a website cost?":"price-tag","How long does a project take?":"timeline","Can you work from my Figma file?":"figma-to-wordpress","Do you do automations?":"ai-automation"};
+const choice=s=>`<button type="button">${icon(ICONS[s]||"faq")}${s}</button>`;
 const add=(who,html)=>{const d=document.createElement("div");d.className="msg "+who;d.innerHTML=html;body.appendChild(d);body.scrollTop=body.scrollHeight;return d};
 const typeOut=(el,text,done)=>{let i=0;const step=()=>{i=Math.min(text.length,i+3);el.textContent=text.slice(0,i);body.scrollTop=body.scrollHeight;if(i<text.length)setTimeout(step,12);else done&&done()};step()};
 const answer=q=>{const w=q.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(x=>x.length>2);let best=null,bs=0;KB.forEach(e=>{const keys=e.k.split(" ");let s=0;w.forEach(x=>{if(keys.some(k=>k===x||(x.length>3&&k.startsWith(x.slice(0,4)))))s++});if(s>bs){bs=s;best=e}});
-  return bs?best:{a:"Good question. That one is best answered by Rahul himself. Send it over and you'll hear back within 4 hours.",acts:1}};
-const reply=async q=>{const t=add("bot",'<div class="typing"><i></i><i></i><i></i></div>');t.style.padding="0";hist.push({role:"user",content:q});
+  return bs?best:{a:"Good question. That one is best answered by Rahul himself. Send it over and you'll hear back within 30 minutes.",acts:1}};
+const reply=async q=>{const t=add("bot",'<div class="typing"><i></i><i></i><i></i></div>');hist.push({role:"user",content:q});
   let r=null;if(window.WR_AI_ENDPOINT){try{const res=await fetch(window.WR_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist})});r={a:(await res.json()).reply,acts:1}}catch(e){r=null}}
-  if(!r)r=answer(q);await new Promise(s=>setTimeout(s,650));t.style.padding="";t.innerHTML='<span class="tx"></span>';typeOut(t.querySelector(".tx"),r.a,()=>{if(r.acts)t.insertAdjacentHTML("beforeend",doActs());body.scrollTop=body.scrollHeight});hist.push({role:"assistant",content:r.a})};
-const renderSug=()=>{sugg.innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));sugg.classList.remove("is-grid");body.appendChild(sugg);body.scrollTop=body.scrollHeight};
+  if(!r)r=answer(q);await new Promise(s=>setTimeout(s,650));t.innerHTML='<span class="tx"></span>';typeOut(t.querySelector(".tx"),r.a,()=>{if(r.acts)t.insertAdjacentHTML("afterend",doActs());body.scrollTop=body.scrollHeight});hist.push({role:"assistant",content:r.a})};
+const renderSug=()=>{sugg.innerHTML=SUG.map(choice).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));sugg.classList.remove("is-grid");body.appendChild(sugg);body.scrollTop=body.scrollHeight};
 const ask=q=>{q=q.trim();if(!q)return;add("me",q.replace(/</g,"&lt;"));inp.value="";sugg.innerHTML="";reply(q)};
 const dock=$("#aiDock")||fab,WA="8801957212007";
-const NEEDS=["New website","Online store","Automation","Web app","SEO","Just a question"];
+const NEEDS=["New website","Online store","Automation","Web app","SEO","A question"];
 const WHEN=["As soon as possible","In the next month","Just exploring"];
 const PAGE=(()=>{const p=location.pathname,m=p.match(/services\/([^/]+)/);
-  if(/case-studies\/[^/]+\//.test(p))return{fab:"Want a site like this?",nudge:"Like what you see? Tell me what you need in two taps and I'll send you a free plan within 24 hours."};
+  if(/case-studies\/[^/]+\//.test(p))return{fab:"Want a site like this?",nudge:"Like what you see? Tell me what you need in two taps and I'll reply within 30 minutes with the next step for your free plan."};
   if(m)return{fab:"Get a plan for your project",need:{"ecommerce-automation":"Online store","website-design":"New website","web-apps":"Web app","api-automation":"Automation","seo":"SEO"}[m[1]]};
   return{fab:"Discuss your project"}})();
 const lead={need:"",when:""};
 const waLink=()=>`https://wa.me/${WA}?text=${encodeURIComponent(`Hi Rahul, I found you on webrahul.com${lead.need?`. I need: ${lead.need}`:""}${lead.when?`. Timing: ${lead.when}`:""}. (${document.title})`)}`;
 const mailLink=()=>`mailto:hello@webrahul.com?subject=${encodeURIComponent(lead.need?`${lead.need} project`:"Project enquiry")}&body=${encodeURIComponent(`Hi Rahul,\n\n${lead.need?`I need: ${lead.need}\n`:""}${lead.when?`Timing: ${lead.when}\n`:""}\nA bit about the project:\n`)}`;
-const doActs=()=>`<div class="acts"><a href="${BOOK_URL}" data-book>Book a free call</a><a class="alt" href="${waLink()}" target="_blank" rel="noopener">Message on WhatsApp</a><a class="alt" href="${mailLink()}">Email Rahul</a></div>`;
-const chips=(list,fn)=>{sugg.innerHTML=list.map(s=>`<button type="button">${s}</button>`).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.textContent;add("me",v);sugg.innerHTML="";fn(v)});sugg.classList.toggle("is-grid",list.every(s=>s.length<18));body.appendChild(sugg);body.scrollTop=body.scrollHeight};
-const say=(text,then,acts)=>{const t=add("bot",'<span class="tx"></span>');typeOut(t.querySelector(".tx"),text,()=>{if(acts)t.insertAdjacentHTML("beforeend",doActs());body.scrollTop=body.scrollHeight;then&&then()})};
-const askNeed=()=>{const list=PAGE.need?[PAGE.need,...NEEDS.filter(n=>n!==PAGE.need)]:NEEDS;say("Hi, I'm Rahul's assistant. What can we help you with?",()=>chips(list,v=>{if(v==="Just a question"){say("Sure. Ask me anything, or pick one of these.",renderSug);inp.focus();return}lead.need=v;say("Good. When would you like to start?",()=>chips(WHEN,w=>{lead.when=w;say(`Thanks. A ${v.toLowerCase()} is exactly what Rahul does. The quickest way to your free plan is a short call, or send a message and he'll reply within 4 hours.`,null,true)}))}))};
-const openAI=()=>{closeMenus();window.closeBook?.();hideNudge(true);fab.setAttribute("aria-expanded","true");ai.classList.add("on");dock.classList.add("hide");if(!greeted){greeted=true;askNeed()}setTimeout(()=>inp.focus(),350)};
+const doActs=()=>{body.querySelectorAll(".acts").forEach(a=>a.remove());return actsHtml()};
+const actsHtml=()=>`<div class="acts"><a class="btn btn-primary" href="${BOOK_URL}" data-book>Book a free call${$("#bookBtn svg").outerHTML}</a><a class="btn btn-ghost" href="${waLink()}" target="_blank" rel="noopener"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>WhatsApp</a><a class="btn btn-ghost" href="${mailLink()}">${icon("email")}Email</a></div>`;
+const chips=(list,fn)=>{sugg.innerHTML=list.map(choice).join("");sugg.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.textContent;add("me",v);sugg.innerHTML="";ai.focus({preventScroll:true});fn(v)});sugg.classList.toggle("is-grid",list.every(s=>s.length<18));body.appendChild(sugg);body.scrollTop=body.scrollHeight};
+const say=(text,then,acts)=>{const t=add("bot",'<span class="tx"></span>');typeOut(t.querySelector(".tx"),text,()=>{if(acts)t.insertAdjacentHTML("afterend",doActs());body.scrollTop=body.scrollHeight;then&&then()})};
+const askNeed=()=>{const list=PAGE.need?[PAGE.need,...NEEDS.filter(n=>n!==PAGE.need)]:NEEDS;say("Hi, I'm Rahul's assistant. What can we help you with?",()=>chips(list,v=>{if(v==="A question"){say("Sure. Ask me anything, or pick one of these.",renderSug);inp.focus();return}lead.need=v;say("Good. When would you like to start?",()=>chips(WHEN,w=>{lead.when=w;say(`Thanks. ${{"New website":"Websites are","Online store":"Online stores are","Automation":"Automation is","Web app":"Web apps are","SEO":"SEO is"}[v]} exactly what we do. Book a short call to get your free plan, or send a message and Rahul will reply within 30 minutes.`,null,true)}))}))};
+const openAI=()=>{closeMenus();window.closeBook?.();hideNudge(true);fab.setAttribute("aria-expanded","true");ai.classList.add("on");dock.classList.add("hide");if(!greeted){greeted=true;askNeed()}setTimeout(()=>(matchMedia("(hover:hover)").matches?inp:ai).focus({preventScroll:true}),350)};
 const closeAI=()=>{const wasOpen=ai.classList.contains("on");ai.classList.remove("on");dock.classList.remove("hide");fab.setAttribute("aria-expanded","false");if(wasOpen)fab.focus({preventScroll:true})};
-/* the launcher's second line cycles through questions people ask on this kind of page */
-const QS=(()=>{const p=location.pathname,m=p.match(/services\/([^/]+)/);
-  if(/case-studies\/[^/]+\//.test(p))return["Can you build something like this for me?","How much would a site like this cost?","How long does a project like this take?"];
-  if(m)return({"ecommerce-automation":["Can you automate my online store?","Do you work with Shopify and WooCommerce?","How much does it cost?"],
-    "website-design":["Can you build from my Figma file?","How much does a website cost?","How long does a website take?"],
-    "web-apps":["Can you build my booking system?","How much does a web app cost?","How long does it take?"],
-    "api-automation":["Which tools can you connect?","Do you build n8n and Make workflows?","How much does an automation cost?"],
-    "seo":["Can you help me rank on Google?","Do you do local SEO?","How long until SEO works?"]})[m[1]]||null;
-  if(/blog\//.test(p))return["Could you help with my project?","How much does a website cost?","How do we get started?"];
-  return null})()||["How much does a website cost?","How long does a project take?","Can you work from my Figma file?","Do you do automations?"];
-const aiQ=$("#aiQ");if(aiQ){let qi=0;aiQ.textContent=QS[0];
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.hidden)return;aiQ.classList.add("swap");setTimeout(()=>{qi=(qi+1)%QS.length;aiQ.textContent=QS[qi];aiQ.classList.remove("swap")},350)},3800)}
-const waBtn=$("#aiWa");if(waBtn)waBtn.addEventListener("click",()=>{waBtn.href=waLink()});
 const nudge=$("#aiNudge");let nudged=false;try{nudged=sessionStorage.getItem("wrNudge")==="1"}catch(e){}
 function hideNudge(keep){if(nudge)nudge.hidden=true;if(keep){try{sessionStorage.setItem("wrNudge","1")}catch(e){}nudged=true}}
 const showNudge=()=>{if(nudged||!nudge||ai.classList.contains("on")||dock.classList.contains("away")||dock.classList.contains("atend"))return;if(PAGE.nudge)$("#aiNudgeT").textContent=PAGE.nudge;nudge.hidden=false;nudged=true;try{sessionStorage.setItem("wrNudge","1")}catch(e){}};
 if(nudge){setTimeout(showNudge,25000);addEventListener("scroll",()=>{if(scrollY>(document.documentElement.scrollHeight-innerHeight)*.55)showNudge()},{passive:true});
-  $("#aiNudgeGo").addEventListener("click",openAI);["#aiNudgeX","#aiNudgeX2"].forEach(s=>$(s).addEventListener("click",()=>hideNudge(true)))}
+  $("#aiNudgeGo").addEventListener("click",openAI);$("#aiNudgeX").addEventListener("click",()=>hideNudge(true))}
 fab.addEventListener("click",openAI);$("#aiX").addEventListener("click",closeAI);$("#aiForm").addEventListener("submit",e=>{e.preventDefault();ask(inp.value)});
 })();
 
@@ -397,7 +387,11 @@ if(vids.length&&"IntersectionObserver" in window){const io=new IntersectionObser
 })();
 
 /* AI button steps aside while the footer's bottom row is on screen, so it never covers those links */
-(()=>{const fab=document.getElementById("aiDock")||document.getElementById("aiFab"),bot=document.querySelector(".fw-bot");if(!fab||!bot||!("IntersectionObserver" in window))return;new IntersectionObserver(([e])=>fab.classList.toggle("atend",e.isIntersecting)).observe(bot)})();
+/* the chat button and its invitation step aside for the contact card (they covered the form) and for the footer's last line */
+(()=>{const fab=document.getElementById("aiDock")||document.getElementById("aiFab"),spots=[...document.querySelectorAll(".cta3-card,.fw-bot")],seen=new Set,nudge=document.getElementById("aiNudge");if(!fab||!spots.length||!("IntersectionObserver" in window))return;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>seen[e.isIntersecting?"add":"delete"](e.target));const on=seen.size>0;fab.classList.toggle("atend",on);if(on&&nudge)nudge.hidden=true},{rootMargin:"0px 0px -24px"});
+  const end=new IntersectionObserver(([e])=>{seen[e.isIntersecting?"add":"delete"](e.target);fab.classList.toggle("atend",seen.size>0)});
+  spots.forEach(s=>(s.matches(".fw-bot")?end:io).observe(s))})();
 
 /* Services menu links open their own row in the Services accordion */
 (()=>{const open=h=>{const d=document.querySelector(h);if(!d||!d.matches("details.svx-i"))return;d.open=true};
@@ -410,7 +404,7 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
    resize and load (no observers or frame callbacks), so nothing can stay hidden if those are throttled. */
 (()=>{
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const HERO="#hero :is(.rating,.hp-proof,h1,.sub,.ctas,.pr-stats,.hero-work)";
+  const HERO="#hero :is(.rating,.hp-proof,h1,.sub,.ctas,.pr-stats,.hero-show)";
   const BLOCKS=[
     "#industries :is(.sec-head,.ft-side,#fgrid)",
     "#services :is(.sv-head,.svx-i)",
@@ -443,16 +437,29 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
   addEventListener("beforeprint",()=>{waiting.forEach(el=>el.classList.remove("rv"));waiting=[]});
 })();
 
-/* closing call to action: the faces pop in and Rahul "types" once the section is on screen; picking a need fills the
-   hidden field and starts the visitor's line; the form opens the contact page with both filled in */
-(()=>{document.querySelectorAll(".cta3").forEach(sec=>{
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){sec.classList.add("is-armed");
-    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.add("is-live");io.disconnect()}},{threshold:.3});io.observe(sec)}
-  const form=sec.querySelector("form");if(!form)return;const need=form.querySelector("[name=need]"),msg=form.querySelector("textarea"),picks=[...form.querySelectorAll("[data-need]")];
-  picks.forEach(b=>b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true",old=picks.find(x=>x.getAttribute("aria-pressed")==="true");
-    picks.forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",String(on));need.value=on?b.dataset.need:"";
-    const v=msg.value.trim();if(on&&(!v||(old&&v===old.dataset.start.trim())))msg.value=b.dataset.start;if(!on&&old&&v===old.dataset.start.trim())msg.value="";
-    msg.focus();msg.setSelectionRange(msg.value.length,msg.value.length)}))})})();
+/* closing call to action: the faces pop in. Pointing at a need shows a real project of that kind and asks the matching question; picking it
+   fills the hidden field and starts the visitor's line (never over their own words). The contact page uses the same card. */
+(()=>{const calm=matchMedia("(prefers-reduced-motion: reduce)");document.querySelectorAll(".cta3,.ct-card").forEach(sec=>{
+  const form=sec.querySelector("form");if(!form)return;
+  const need=form.querySelector("[name=need]"),text=form.querySelector("textarea"),bar=form.querySelector(".cta3-picks"),picks=[...bar.children],pics=[...form.querySelectorAll(".cta3-stage img")],asks=[...form.querySelectorAll(".cta3-q p")];
+  let at=0,want=-1,z=1,wait=0;
+  const get=i=>{const m=pics[i];if(m.dataset.src){m.src=m.dataset.src;delete m.dataset.src}return m.decode().catch(()=>{})};
+  const ask=i=>asks.forEach((p,k)=>p.classList.toggle("is-on",k===i));
+  const show=async i=>{if(want===i)return;want=i;ask(i+1);if(i===at)return;await get(i);if(want!==i||i===at)return;at=i;const mine=++z,e=pics[i],clear=()=>{if(mine===z)pics.forEach(o=>{if(o!==e)o.hidden=true})};
+    e.hidden=false;e.style.zIndex=z;if(calm.matches)clear();else e.animate([{clipPath:"inset(100% 0 0 0)"},{clipPath:"inset(0)"}],{duration:650,easing:"cubic-bezier(.76,0,.18,1)"}).onfinish=clear};
+  const picked=()=>picks.findIndex(b=>b.getAttribute("aria-pressed")==="true"),press=b=>picks.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  picks.forEach((b,i)=>{b.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse")return;clearTimeout(wait);wait=setTimeout(()=>show(i),110)});
+    b.addEventListener("click",e=>{clearTimeout(wait);const on=picks[picked()]!==b,v=text.value.trim(),fresh=!v||picks.some(x=>x.dataset.start.trim()===v);
+      press(on?b:null);need.value=on?b.dataset.need:"";if(fresh)text.value=on?b.dataset.start:"";show(i);
+      /* a mouse goes straight to the line; on touch the keyboard would cover the card, and keyboard users keep their place */
+      if(on&&e.detail&&matchMedia("(hover:hover) and (pointer:fine)").matches){text.focus({preventScroll:true});text.setSelectionRange(text.value.length,text.value.length)}})});
+  bar.addEventListener("pointerleave",()=>{clearTimeout(wait);const i=picked();if(i>-1)show(i);else{want=-1;ask(0)}});
+  /* after a reload the browser puts the old answers back: match the tabs to them */
+  addEventListener("pageshow",()=>{const i=picks.findIndex(b=>b.dataset.need===need.value);if(i>-1){press(picks[i]);show(i)}else need.value=""});
+  if(!("IntersectionObserver" in window))return;
+  new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();picks.forEach((_,i)=>get(i))},{rootMargin:"500px"}).observe(sec);
+  if(calm.matches||!sec.matches(".cta3"))return;sec.classList.add("is-armed");
+  new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();sec.classList.add("is-live")},{rootMargin:"0px 0px -25%"}).observe(sec.querySelector(".cta3-h"))})})();
 /* cta3-send: the contact card sends to Rahul. No mail service is connected yet, so it opens the visitor's email app
    with the need, the line, their name and email and the page they were on filled in, then says so in the card. */
 (()=>{document.querySelectorAll(".cta3-card").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();
@@ -511,38 +518,23 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 map.forEach((a,id)=>{const h=document.getElementById(id);if(h)io.observe(h)})})();
 
 
-/* service page story. Wide, tall screens: the section is pinned and its scroll progress picks the step (the stepper
-   opens it, finished steps are marked done, the stage plays its screen); a step title scrolls to that step.
-   Other screens: steps are stacked and a step's screen plays once its top comes into view. */
+/* service page story: every step stands on its own beside its screen (all sizes). A step's screen plays once its top comes into view. */
 (()=>{
   const ss=document.querySelector(".ss");if(!ss)return;
-  const steps=[...ss.querySelectorAll(".ss-step")],tabs=[...ss.querySelectorAll(".ss-tab")];
-  const scenes=[...ss.querySelectorAll(".ss-stage .ss-scene")];
-  const pinned=matchMedia("(min-width:1101px) and (min-height:760px)");
-  const calm=matchMedia("(prefers-reduced-motion: reduce)");
+  const steps=[...ss.querySelectorAll(".ss-step")];
   let cur=-1,queued=false;
-  const set=i=>{if(i===cur)return;cur=i;
-    steps.forEach((s,k)=>{s.classList.toggle("is-on",k===i);s.classList.toggle("is-done",k<i)});
-    scenes.forEach((s,k)=>s.classList.toggle("is-on",k===i));
-    tabs.forEach((t,k)=>t.setAttribute("aria-expanded",String(!pinned.matches||k===i)))};
-  const run=()=>{const r=ss.getBoundingClientRect();return{r,len:Math.max(r.height-innerHeight,1)}};
-  const check=()=>{queued=false;let on=0;
-    if(pinned.matches){const {r,len}=run();const p=Math.min(Math.max(-r.top/len,0),.9999);on=Math.floor(p*steps.length)}
-    else steps.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.75)on=k});
-    set(on)};
+  const check=()=>{queued=false;let on=0;steps.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.75)on=k});
+    if(on===cur)return;cur=on;steps.forEach((s,k)=>s.classList.toggle("is-on",k===on))};
   const ask=()=>{if(!queued){queued=true;setTimeout(check,30)}};
-  tabs.forEach((t,k)=>t.addEventListener("click",()=>{if(!pinned.matches)return;
-    const {r,len}=run();scrollTo({top:scrollY+r.top+len*(k+.5)/steps.length,behavior:calm.matches?"auto":"smooth"})}));
-  ss.classList.add("is-live");
-  addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);
-  pinned.addEventListener("change",()=>{cur=-1;check()});check();
+  ss.querySelectorAll(".ss-tab").forEach(t=>{t.setAttribute("aria-expanded","true");t.tabIndex=-1});   /* titles, nothing to open */
+  addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);check();
 
   /* each screen is drawn at its design size (--dw x --dh) and scaled to its box, like a video */
   const fit=b=>{const cs=getComputedStyle(b),dw=+cs.getPropertyValue("--dw")||680,dh=+cs.getPropertyValue("--dh")||560,pad=+cs.getPropertyValue("--pad")||0;
-    const k=Math.min(1,(b.clientWidth-2*pad)/dw,(b.clientHeight-2*pad)/dh);   /* never larger than drawn: page text stays on top */if(k>0)b.style.setProperty("--k",k.toFixed(4))};
-  const boxes=[...ss.querySelectorAll(".ss-stage-in,.ss-inline")];
+    const u=parseFloat(getComputedStyle(document.documentElement).fontSize)/16||1,k=Math.min(1,(b.clientWidth-2*pad*u)/(dw*u),(b.clientHeight-2*pad*u)/(dh*u));   /* never larger than drawn: page text stays on top */if(k>0)b.style.setProperty("--k",k.toFixed(4))};
+  const boxes=[...ss.querySelectorAll(".ss-inline")],fitAll=()=>boxes.forEach(fit);
   if("ResizeObserver" in window){const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));boxes.forEach(b=>ro.observe(b))}
-  const fitAll=()=>boxes.forEach(fit);addEventListener("resize",fitAll);fitAll();
+  addEventListener("resize",fitAll);fitAll();
 })();
 
 /* Booking page (/book/), markup in book.py. Steps: day and time -> details -> booked.
@@ -779,7 +771,7 @@ renderTz();
   ["services/web-apps/",[/\bCRM\b/,/\bweb apps?\b/i,/\bbooking systems?\b/i]],
   ["services/website-design/",[/\bwebsite design\b/i,/\bWordPress\b/,/\bUI\/UX\b/]],
   ["services/seo/",[/\bSEO\b/,/\bGEO\b/,/\bAEO\b/]]];
- const skip="a,h1,h2,h3,h4,h5,button,label,form,nav,header,footer,[aria-hidden=true],.ssc,.ss-scene,.ss-inline,.csx-tool,.cta3,.hw-col,.mshell,.mnav";
+ const skip="a,h1,h2,h3,h4,h5,button,label,form,nav,header,footer,[aria-hidden=true],.ssc,.ss-scene,.ss-inline,.csx-tool,.csx-quote,.csx-res,.cta3,.hw-col,.mshell,.mnav";
  const blocks=[...document.querySelectorAll("main p, main li")].filter(e=>!e.closest(skip));
  for(const [path,list] of MAP){ if(here.includes("/"+path))continue;
   let done=false;
@@ -803,3 +795,43 @@ renderTz();
   if(!("IntersectionObserver" in window)){els.forEach(run);return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{rootMargin:"0px 0px -18% 0px"});
   els.forEach(e=>io.observe(e))})();
+
+/* case studies menu: the picture shows the project you point at */
+(()=>{const m=document.getElementById("m-work"),card=m?.querySelector(".feat a");if(!card)return;
+  const pic=card.querySelector("img"),name=card.querySelector(".ul"),text=card.querySelector(".s");let wait=0,want="";
+  const show=a=>{if(want===a.href)return;want=a.href;const n=new Image();n.src=a.dataset.img;n.decode().catch(()=>{}).then(()=>{if(want!==a.href)return;pic.src=n.src;pic.alt=a.dataset.name+" project";name.textContent=a.dataset.name;text.textContent=a.dataset.text;card.href=a.href})};
+  m.querySelectorAll("a[data-img]").forEach(a=>{a.addEventListener("pointerenter",()=>{clearTimeout(wait);wait=setTimeout(()=>show(a),90)});a.addEventListener("pointerleave",()=>clearTimeout(wait));a.addEventListener("focus",()=>show(a))})})();
+
+/* hero showcase: the website scrolls down once and comes back to its top, then stays still. Pointing at it scrolls it again. A tab wipes to
+   the next website. Each project then shows its key point (tell). */
+(()=>{const box=document.querySelector(".hero-show");if(!box)return;
+  const btns=[...box.querySelectorAll(".hs-tabs button")],lay=[...box.querySelectorAll(".hs-win,.hs-ph")].map(f=>[...f.children]),stage=box.querySelector(".hs-stage"),
+    cap=box.querySelector(".hs-cap>div"),link=box.querySelector(".hs-cap a"),auto=box.querySelector(".hs-auto"),calm=matchMedia("(prefers-reduced-motion: reduce)");
+  let at=0,want=0,z=1,wait=0,runs=[];
+  const pics=i=>lay.map(l=>l[i].firstElementChild);
+  const get=i=>Promise.all(pics(i).map(m=>{if(m.dataset.src){m.src=m.dataset.src;delete m.dataset.src}return m.decode().catch(()=>{})}));
+  const halt=()=>{runs.forEach(r=>r.cancel());runs=[]};
+  const roll=delay=>{if(calm.matches||runs.some(r=>r.playState==="running"))return;halt();
+    runs=pics(at).map((m,k)=>{const f=m.parentElement.clientHeight,d=Math.max(0,Math.min(m.offsetHeight-f,f*(k?1.7:2.1)));
+      return m.animate([{transform:"none",easing:"cubic-bezier(.45,0,.3,1)"},{transform:`translateY(${-d}px)`,offset:.64},{transform:`translateY(${-d}px)`,offset:.72,easing:"cubic-bezier(.6,0,.2,1)"},{transform:"none"}],{duration:7600,delay})})};
+  /* each project's key point, once: the client's problem, then what we did about it. Afterwards the result stays. */
+  const seen=new Set(),chip=[...auto.querySelectorAll(".hs-ic img,.hs-tx>span")];let turn=0;
+  const tell=i=>{const d=btns[i].dataset,mine=++turn;chip[0].src=chip[0].src.replace(/[^/]+\.svg/,d.icon+".svg");chip[2].textContent=d.before;chip[3].textContent=d.after;auto.hidden=false;
+    if(calm.matches||seen.has(i)){auto.classList.remove("is-new");return}seen.add(i);auto.classList.add("is-new");
+    auto.animate([{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:600,easing:"cubic-bezier(.22,1,.36,1)"});setTimeout(()=>{if(mine===turn)auto.classList.remove("is-new")},2100)};
+  const show=async i=>{want=i;if(i===at)return;await get(i);if(want!==i||i===at)return;halt();at=i;const mine=++z;
+    lay.forEach((l,k)=>{const e=l[i],clear=()=>{if(mine===z)l.forEach(o=>{if(o!==e)o.hidden=true})};e.hidden=false;e.style.zIndex=z;
+      if(calm.matches)clear();else e.animate([{clipPath:"inset(100% 0 0 0)"},{clipPath:"inset(0)"}],{duration:700,delay:k*90,easing:"cubic-bezier(.76,0,.18,1)",fill:"backwards"}).onfinish=clear});
+    const b=btns[i],d=b.dataset;btns.forEach(x=>x.setAttribute("aria-pressed",x===b));auto.hidden=true;setTimeout(()=>{if(at===i&&mine===z)tell(i)},900);
+    cap.firstElementChild.textContent=d.name;cap.lastElementChild.textContent=d.svc;link.href=stage.href=d.href;
+    link.setAttribute("aria-label",`Read the ${d.name} case study`);stage.setAttribute("aria-label",`${d.name}: read case study`);
+    if(!calm.matches)cap.animate([{opacity:0},{opacity:1}],{duration:400,easing:"ease"});roll(1600)};
+  btns.forEach((b,i)=>{b.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse")return;clearTimeout(wait);wait=setTimeout(()=>show(i),110)});
+    b.addEventListener("pointerleave",()=>clearTimeout(wait));b.addEventListener("focus",()=>show(i));b.addEventListener("click",()=>show(i))});
+  stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")roll(0)});
+  auto.hidden=true;
+  addEventListener("load",()=>{(window.requestIdleCallback||setTimeout)(()=>btns.forEach((_,i)=>get(i)));
+    new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();get(0).then(()=>{if(at===0)roll(1800)});setTimeout(()=>{if(at===0)tell(0)},1600)},{threshold:.35}).observe(stage)})
+})();
+/* How we work video: people who ask for less motion get the still picture */
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll(".hw-video").forEach(v=>{v.removeAttribute("autoplay");v.pause();v.controls=true});
