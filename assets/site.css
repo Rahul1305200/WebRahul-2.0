@@ -3262,13 +3262,14 @@ html #wr :is(.svx-more,.bl-back){display:inline-flex;align-items:center;padding-
 html #wr :is(.fw-col li a,.fw-bot nav a,.ct-ways a){display:inline-block;padding-block:.5625rem;margin-block:-.5625rem}
 html #wr #hero :is(.pr-stats li>span,.hw-cap .hw-txt b),html #wr #reviews .rv-foot>span{font-size:var(--wr-small)}
 html #wr .fw-bot nav a{padding-inline:.5rem;margin-inline:-.5rem}
-/* phone pass, round 2: the menu icon sat at the left of its 44px button (28px from the edge against the logo's 13px);
-   it now sits at the button's right edge. Menu links get no fill on hover (under a pointer it read as a stuck selection),
+/* the menu icon is centred in its button at every width; on phones the button fills the space between
+   "Book a call" and the edge of the bar, so the gap is the same on both sides of the icon. Menu links get no fill on hover (under a pointer it read as a stuck selection),
    only the green text, and only where there is a real pointer. The map card's text is on the scale. */
 @media (max-width:767px){
-  html #wr .hdr>.wrap{padding:0 .5625rem 0 .75rem}
-  html #wr .hdr .burger{width:2.5rem;height:2.5rem;padding:0;justify-content:flex-end;align-items:center}
+  html #wr .hdr>.wrap{padding:0 0 0 .75rem;gap:0}
+  html #wr .hdr .burger{width:2.5rem;height:2.5rem;margin-left:1px}
 }
+@media (max-width:1100px){html #wr .hdr .burger{padding:0;justify-content:center;align-items:center}}
 html #wr .mnav a:hover{background:none}
 @media (hover:hover){html #wr .mnav a:not(.btn):hover{color:var(--wr-green)}}
 html #wr .rc-card :is(.rc-svc,.rc-place,.rc-go,.rc-bar span){font-size:var(--wr-small)}
@@ -3996,7 +3997,7 @@ html #wr :is(.bl-work,.bl-more-sec) .pg-h2{margin:0 0 var(--wr-head-bottom)}
 #wr .csx-steps li.is-live .a-chat .ic-main{animation:csb-talk 3.6s ease-in-out infinite}
 @keyframes csb-talk{0%,12%,40%,100%{transform:none}18%,30%{transform:scale(1.12) rotate(-4deg)}24%,36%{transform:scale(1) rotate(0)}}
 #wr .csx-steps li.is-live .a-review .ic-main{animation:csb-star 3.6s cubic-bezier(.3,1.4,.5,1) infinite}
-@keyframes csb-star{0%,10%{transform:scale(.4) rotate(-40deg);opacity:0}30%{transform:scale(1.15) rotate(8deg);opacity:1}40%,88%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes csb-star{0%,10%,40%,100%{transform:none}20%{transform:scale(.82) rotate(-14deg)}30%{transform:scale(1.12) rotate(8deg)}}
 #wr .csx-steps li.is-live .a-refill .ic-main{animation:csb-send 3.6s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes csb-send{0%,10%{transform:none;opacity:1}34%{transform:translate(.875rem,-.875rem) scale(.6);opacity:0}35%{transform:translate(-.875rem,.875rem) scale(.6);opacity:0}60%,100%{transform:none;opacity:1}}
 #wr .csx-steps li.is-live .a-order .ic-main{animation:csb-buzz 3.6s linear infinite}
@@ -4558,4 +4559,198 @@ html #wr .am .pg-h2{margin:0}
   #wr .am-strip{margin-top:2.25rem}
   #wr .am-logos{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
   #wr .am-logos>span{gap:.5rem;padding:.875rem .625rem}
+}
+
+/* PHONE PASS 3 (26 Dec 2026): checked by eye, screen by screen. On a phone nothing is cut at the edge: one whole card at a time, with arrows. */
+/* "A · B · C" lines: the dot sits in the gap, so a line never starts or ends with one */
+html #wr .sep{display:flex;flex-wrap:wrap;column-gap:1em;clip-path:inset(0)}
+html #wr .sep>span{position:relative;display:inline}
+html #wr .sep>span+span::before{content:"·";position:absolute;left:-1em;width:1em;text-align:center}
+#wr .ft-nav{display:none}
+html #wr #team .bay-l{display:flex;align-items:center;gap:.5rem}
+html #wr #team .bay-l svg{flex:none;margin:0}
+@media (max-width:767px){
+  /* industries */
+  html #wr #industries .ft-side{margin-bottom:1.25rem}
+  html #wr #industries .ft-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:0;padding:0;overflow:visible}
+  html #wr #industries .ft{width:100%;min-width:0;min-height:3.25rem;padding:.625rem .75rem;gap:.625rem;justify-content:flex-start;text-align:left;font-size:1rem;line-height:1.2;white-space:normal}
+  html #wr #industries .ft:last-child:nth-child(odd){grid-column:1/-1}
+  html #wr #industries .ft-ic{flex:none;margin:0}
+  html #wr #industries .ft-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+  html #wr #industries #fcount{font:400 var(--wr-body)/1 var(--wr-font);color:var(--wr-ink-2)}
+  html #wr #industries .ft-grid{gap:var(--wr-gutter);padding-bottom:0}
+  html #wr #industries .ft-grid>.fi{flex:0 0 100%}
+  html #wr #industries .ft-grid>.fi[hidden]{display:none}
+  /* our work: all six logos in view */
+  html #wr .wkx-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0 0;padding:0;overflow:visible}
+  html #wr .wkx-t{width:auto;height:4rem;padding:.5rem .625rem}
+  /* reviews */
+  html #wr #reviews .rail{gap:var(--wr-gutter)}
+  html #wr #reviews .rail>.rcard{width:calc(100vw - 2*var(--wr-gutter));height:auto;min-height:30rem}
+  html #wr #reviews .sec-head{align-items:stretch}
+  html #wr #reviews .arrows{align-items:center;width:100%}
+  html #wr #reviews .rcount{display:block;margin-right:auto;font:400 var(--wr-body)/1 var(--wr-font);color:var(--wr-ink-2)}
+  /* hero */
+  html #wr #hero .pr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  html #wr #hero .hs-cap div>span{text-wrap:balance}
+  /* comparison: tick and cross start where the words start */
+  html #wr .wy .c .wy-ok{margin-left:-.1875rem}
+  html #wr .wy .c .wy-no{margin-left:-.5rem}
+  /* map: air between the client card and the map; the place name is never cut */
+  html #wr .mapbox{display:flex;flex-direction:column;gap:1.25rem}
+  html #wr .mapbox .pinlab{display:none}
+  html #wr .rc-place{align-items:flex-start}
+  html #wr .rc-place svg{margin-top:.25rem}
+  html #wr .rc-place span{white-space:normal;overflow:visible}
+  html #wr .rk-also>span{flex:0 0 100%}
+  html #wr .ts-videos{margin-bottom:1.5rem}
+  html #wr .ts-grid .rcard{min-height:0}
+  html #wr :is(.bl-card-x,.bl-ask span,.hw-svc>span){text-wrap:balance}
+  /* questions and narrow comparison cells: even lines, never one word on its own */
+  html #wr .qa summary,html #wr .wy-row .c span{text-wrap:balance}
+  /* case studies list: filters in two even columns; each picture keeps its own words close and the next picture away */
+  html #wr .ci-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:2rem}
+  html #wr .ci-filter button{padding-inline:.5rem}
+  html #wr #ciGrid{row-gap:3rem}
+  /* case study: the same gap from the cover to the story as between its parts */
+  html #wr .csx-body{padding:0}
+  html #wr .csx-body .csx-sec:last-child{margin-bottom:0}
+  /* footer: the link columns and the tools share the same two columns */
+  html #wr .fw-links{row-gap:2.25rem}
+  html #wr .fw-links>.fw-col:nth-child(3){grid-column:1;grid-row:2/span 2}
+  html #wr .fw-links>.fw-col:nth-child(n+4){grid-column:2}
+  html #wr .fw-card:first-child .fw-glass{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;column-gap:1.25rem}
+}
+#wr :is(#industries .ft-nav) .arrows{display:flex;gap:.75rem;flex:none}
+#wr #industries .ft-nav .arw{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:opacity .2s ease}
+#wr #industries .ft-nav .arw:disabled{opacity:.28;cursor:default}
+#wr #industries .ft-nav .arw-ic{width:2.75rem;height:2.75rem}
+#wr #industries .ft-nav .arw-prev .arw-ic{transform:scaleX(-1)}
+@media (min-width:768px){#wr .rcount{display:none}}
+/* map card: the dots stand beside the client's name, not on a dark strip over the picture */
+html #wr .rc-meta{position:relative}
+html #wr .rc-pg{position:absolute;right:.375rem;top:.125rem;bottom:auto;padding:0;gap:0;background:none;border-radius:0}
+html #wr .rc-pg button{width:1.5rem;height:2.75rem;border-radius:.25rem}
+html #wr .rc-pg button::before{background:color-mix(in srgb,var(--wr-green) 28%,transparent)}
+html #wr .rc-pg button[aria-pressed=true]::before{background:var(--wr-green);width:.875rem}
+html #wr .rc-pg button:hover{background:none}
+html #wr .rc-pg button:hover::before{background:var(--wr-green)}
+html #wr .rc-meta>b,html #wr .rc-meta .rc-svc{padding-right:4.75rem}
+html #wr .rc-foot{border-top:0;padding-top:0}
+/* row icons: centred on the first line of their own text, at every width */
+#wr :is(.am-a,.am-b)>.am-ic,#wr .csx-steps>li>.csx-ani{translate:0 -.24rem}
+#wr .pg-logos>li>img:first-child{translate:0 -.09rem}
+@media (max-width:767px){#wr :is(.am-a,.am-b)>.am-ic,#wr .pg-logos>li>img:first-child{translate:0 -.17rem}#wr .csx-steps>li>.csx-ani{translate:0 -.055rem}}
+/* map card link: our own arrow instead of a typed one, which iPhones can turn into a blue emoji */
+#wr .rc-go:has(img){display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap}
+#wr .rc-go img{width:1.125rem;height:1.125rem;flex:none}
+#wr #mapbox .rc:empty{display:none}
+/* TABLET PASS (26 Dec 2026): 768 to 1100 */
+@media (min-width:768px) and (max-width:1100px){
+  /* featured work: the whole picture, its words in a row below */
+  html #wr .wkx-p:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  html #wr .wkx-media{aspect-ratio:16/9;min-height:0}
+  html #wr .wkx-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto auto;column-gap:2rem;align-items:center;padding:1.75rem 2rem}
+  html #wr .wkx-info .wkx-logo{grid-area:1/1}
+  html #wr .wkx-info .wkx-what{grid-area:2/1;margin:0;align-self:center}
+  html #wr section#work .wkx-info .wkx-line{grid-area:1/2;margin:0 0 1.25rem}
+  html #wr .wkx-info .wkx-btn{grid-area:2/2;justify-self:start;margin:0}
+  /* reviews: exactly two cards, or three on a wide tablet, never a cut one */
+  html #wr #reviews .rail>.rcard{width:calc((100vw - 2*var(--wr-gutter) - var(--card-gap))/2)}
+  html #wr .am-logos>span{gap:.625rem;padding:1.125rem .875rem}
+}
+@media (min-width:768px) and (max-width:930px){
+  html #wr .ci-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1100px){
+  /* the map first, the project under it; the town is never cut and the card keeps one height */
+  html #wr .mapbox{display:flex;flex-direction:column;gap:1.25rem}
+  html #wr .mapbox .rc{order:3;margin:0}
+  html #wr .mapbox .pinlab{display:none}
+  html #wr .rc-place{align-items:flex-start}
+  html #wr .rc-place svg{margin-top:.25rem}
+  html #wr .rc-place span{white-space:normal;overflow:visible}
+  html #wr .rk-also>span{flex:0 0 100%}
+}
+@media (max-width:767px){
+  /* one height for every country, so the list under it never moves when it is tapped */
+  html #wr .mapbox .rc{display:grid;min-height:max(22.3rem,calc((100vw - 2*var(--wr-gutter))*.5625 + 9.85rem))}
+  html #wr .mapbox .rc-card.stat{display:flex;flex-direction:column;justify-content:center}
+}
+@media (min-width:768px) and (max-width:1100px){
+  /* an odd last post fills its row: picture left, words right */
+  html #wr .bl-grid>.bl-card:last-child:nth-child(odd):not(:nth-child(3)){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:center}
+  html #wr .bl-grid>.bl-card:last-child:nth-child(odd):not(:nth-child(3)) .bl-card-t{margin:0;padding:0}
+}
+html #wr a.bl-back{margin-bottom:1rem}   /* the tap area took away its gap to the title */
+@media (min-width:768px) and (max-width:1100px){
+  html #wr .bl-ask{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:2rem;align-items:center;padding:2rem}
+  html #wr .bl-ask>span{margin:.375rem 0 0}
+  html #wr .bl-ask .btn{grid-area:1/2/span 2;width:auto}
+}
+/* team on laptops: every photo the same size, whether it stands alone or in a pair */
+@media (min-width:1101px){html #wr .bay[data-n="2"]{flex:2 1 2.375rem}}
+@media (min-width:1280px){html #wr .tm3-shelf .nm{white-space:nowrap}}
+#wr .rk-also>span{flex:0 0 100%}
+
+/* SMALL AND LARGE PHONES (26 Dec 2026): headings follow the screen under 385px, nothing wraps or spills */
+@media (max-width:767px){
+  :root,#wr,body{--wr-display:min(2.625rem,11vw);--wr-h-list:min(1.625rem,6.7vw)}
+  html #wr .ask h3{font-size:min(2.5rem,10.4vw)}
+  html #wr .faq .left .ask{max-width:none;width:100%}
+  html #wr .ci-filter button{text-wrap:balance}
+  html #wr #hero .hero-copy>.pr-stats{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  html #wr #hero .pr-stats li{padding:0}
+  html #wr #hero .pr-stats span{white-space:nowrap}
+}
+@media (max-width:414px){html #wr #hero .pr-stats span{white-space:normal;max-width:4.75rem}}
+@media (max-width:429px){
+  html #wr .ab-crew{grid-template-columns:1fr;gap:.375rem}
+  html #wr .ab-crew>li{display:flex;flex-direction:row;align-items:center;gap:.75rem;padding:.5rem .75rem}
+  html #wr .ab-crew>li>span{display:flex;flex-direction:column}
+  html #wr .ab-crew .ab-tool{top:50%;right:.75rem;translate:0 -50%}
+}
+@media (max-width:384px){
+  html #wr #hero .ctas .hb-main{gap:.5rem;padding:0 .75rem 0 .5rem;font-size:1rem}
+  html #wr #hero .ctas .hb-main .hb-t{white-space:nowrap;padding:0}
+  html #wr #hero .ctas .hb-main .face{flex:none;width:2.375rem;height:2.375rem}
+  html #wr #hero .ctas .hb-main>svg{flex:none;width:1.5rem;height:1.5rem}
+}
+@media (max-width:349px){
+  html #wr #hero .ctas .hb-main{font-size:.9375rem;gap:.375rem;padding-right:.5rem}
+  html #wr #hero .ctas .hb-main .face{width:2rem;height:2rem}
+  html #wr #hero .ctas .hb-main>svg{width:1.25rem;height:1.25rem}
+  html #wr .cta3-picks{grid-template-columns:auto auto;justify-content:space-between}
+  html #wr .cta3-picks button{font-size:.9375rem;gap:.3125rem}
+  html #wr .cta3-picks button img{width:1.25rem;height:1.25rem}
+  html #wr #industries .ft{font-size:.9375rem;gap:.4375rem;padding-inline:.5rem}
+  html #wr #industries .ft :is(img,svg){width:1.25rem;height:1.25rem}
+}
+@media (max-width:349px){html #wr #hero .hs-auto{gap:.375rem;padding:.5rem .625rem .5rem .5rem;font-size:.875rem}}
+@media (max-width:349px){
+  html #wr #mnav a.btn{padding-inline:.875rem;gap:.5rem;font-size:.9375rem;white-space:nowrap}
+}
+@media (max-width:349px){
+  html body#wr .gt-t{font-size:.9375rem;letter-spacing:-.02em}
+  html body#wr .ai-hd{gap:.5rem;padding:1rem 1rem .625rem}
+  html body#wr .ai-hd .av{width:2.25rem;height:2.25rem}
+  html body#wr .ai-hd b{font-size:1.0625rem;white-space:nowrap}
+  html body#wr .ai-hd span{font-size:.875rem}
+  html body#wr .ai-hd span img{display:none}
+  html body#wr .ai-hd .x{width:2.25rem;height:2.25rem}
+  html body#wr .ai-body{padding-inline:1rem}
+  html body#wr .ai .sugg{gap:.375rem}
+  html body#wr .ai .sugg button{min-height:2.75rem;padding:.375rem .5rem;gap:.375rem;font-size:.875rem;white-space:nowrap}
+  html body#wr .ai .sugg button img{width:1.25rem;height:1.25rem}
+  html body#wr .ai .ai-foot{padding-inline:.5rem;font-size:.8125rem;white-space:nowrap}
+}
+/* a map with no project card (about page): map on top, list under it */
+@media (min-width:768px) and (max-width:1100px){html #wr #reach .rgrid:has(.rc:empty){display:flex;flex-direction:column;align-items:stretch;gap:2rem}html #wr #reach .rgrid:has(.rc:empty)>.rk-wrap{width:100%;max-width:none;margin:0}}
+/* project details: two half-width boxes only where long names fit, one column on narrower phones */
+@media (max-width:389px){html #wr .csx-res.csx-meta{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:349px){
+  html #wr .cta3-q p{font-size:1.0625rem;white-space:nowrap}
+  html #wr .wy .c,html #wr .wy .c span{font-size:.9375rem;letter-spacing:-.01em}
+  html #wr .fw-card:first-child .fw-glass{grid-template-columns:9.25rem minmax(0,1fr);column-gap:.75rem}
+  html #wr .fw-card:first-child .fw-t{gap:.375rem;letter-spacing:-.03em}
 }

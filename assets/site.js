@@ -115,6 +115,7 @@ const BOOK_URL=document.getElementById("bookBtn")?.getAttribute("href")||"book/"
     if(MOTION)G.fromTo(vis,{opacity:0,y:14},{opacity:1,y:0,duration:.5,stagger:.05,ease:"power2.out",overwrite:true,clearProps:"transform,opacity"});
     if(focus)tabs[cur].focus({preventScroll:true});
     if(menu.scrollWidth>menu.clientWidth){const tr=tabs[cur].getBoundingClientRect(),mr=menu.getBoundingClientRect();menu.scrollTo({left:menu.scrollLeft+tr.left-mr.left-20,behavior:RM?"auto":"smooth"})}
+    grid.scrollLeft=0;grid.dispatchEvent(new Event("scroll"));
     pause();remaining=delay;sync()};
   tabs.forEach((t,n)=>t.addEventListener("click",()=>show(n)));
   menu.addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(e.key==="Home"){e.preventDefault();show(0,true)}else if(e.key==="End"){e.preventDefault();show(tabs.length-1,true)}else if(d){e.preventDefault();show(tabs.indexOf(e.target.closest(".ft"))+d,true)}});
@@ -140,7 +141,7 @@ $$("#qa details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)$$("#qa 
 $("#fwNews")?.addEventListener("submit",e=>{e.preventDefault();const m=$("#fwMail").value.trim();if(!m)return;location.href="mailto:hello@webrahul.com?subject="+encodeURIComponent("Add me to the WebRahul tips list")+"&body="+encodeURIComponent("Please add "+m+" to your web and automation tips emails.")});
 
 /* carousels: arrows and mouse drag settle on a card with one smooth glide; touch swipes use native snap */
-$$(".rail").forEach(r=>{const prog=r.id==="wrail"?$("#wprog"):$("#rprog"),cards=()=>[...r.children].filter(c=>c.tagName==="ARTICLE");
+$$(".rail,#fgrid").forEach(r=>{const prog=r.id==="wrail"?$("#wprog"):$("#rprog"),cards=()=>[...r.children].filter(c=>c.tagName==="ARTICLE"&&!c.hidden);
   const maxL=()=>r.scrollWidth-r.clientWidth,reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stops=()=>{const base=r.getBoundingClientRect().left-r.scrollLeft;return [...new Set(cards().map(c=>Math.round(Math.min(maxL(),Math.max(0,c.getBoundingClientRect().left-base)))))]};
   const nearest=x=>{const s=stops();let bi=0;s.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(s[bi]-x))bi=i});return bi};
@@ -148,10 +149,11 @@ $$(".rail").forEach(r=>{const prog=r.id==="wrail"?$("#wprog"):$("#rprog"),cards=
   const glide=x=>{r.classList.add("drag");r.scrollTo({left:x,behavior:reduce()?"auto":"smooth"});clearTimeout(settleT);r.addEventListener("scrollend",settle,{once:true});settleT=setTimeout(settle,900)};
   r._go=d=>{const s=stops(),i=nearest(r.scrollLeft);glide(s[Math.min(s.length-1,Math.max(0,i+d))])};
   const upd=()=>{const max=maxL(),p=max>0?r.scrollLeft/max:0;if(prog){prog.style.width=Math.max(12,100*r.clientWidth/r.scrollWidth)+"%";prog.style.transform=`translateX(${p*(100/(r.clientWidth/r.scrollWidth)-100)}%)`}
-    $$(`.arw[data-rail="${r.id}"]`).forEach(a=>a.disabled=(+a.dataset.d<0&&r.scrollLeft<4)||(+a.dataset.d>0&&r.scrollLeft>max-4))};
+    $$(`.arw[data-rail="${r.id}"]`).forEach(a=>a.disabled=(+a.dataset.d<0&&r.scrollLeft<4)||(+a.dataset.d>0&&r.scrollLeft>max-4));
+    const ct={fgrid:"#fcount",rrail:"#rcount"}[r.id];if(ct&&$(ct))$(ct).textContent=`${nearest(r.scrollLeft)+1} of ${cards().length}`};
   r.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);upd();
   let down=false,sx=0,sl=0,moved=false,lx=0,lt=0,v=0;
-  r.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;down=true;moved=false;sx=lx=e.clientX;lt=performance.now();v=0;sl=r.scrollLeft;clearTimeout(settleT);r.classList.add("drag")});
+  r.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||maxL()<4)return;down=true;moved=false;sx=lx=e.clientX;lt=performance.now();v=0;sl=r.scrollLeft;clearTimeout(settleT);r.classList.add("drag")});
   addEventListener("pointermove",e=>{if(!down)return;const d=e.clientX-sx,now=performance.now();if(Math.abs(d)>4)moved=true;v=.8*((e.clientX-lx)/Math.max(1,now-lt))+.2*v;lx=e.clientX;lt=now;r.scrollLeft=sl-d});
   addEventListener("pointerup",()=>{if(!down)return;down=false;if(!moved){settle();return}glide(stops()[nearest(r.scrollLeft-v*220)])});
   r.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true)});
@@ -171,9 +173,9 @@ $$(".arw[data-rail]").forEach(a=>a.addEventListener("click",()=>$("#"+a.dataset.
   const pinI='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
   const card=(c,k)=>{const cn=D.c[c];
     if(k==null){const lab=c==="bd"?"Home base: Dinajpur":cn.rank?`#${cn.rank} country by clients`:"";
-      return `<article class="rc-card stat"><div class="rc-stat"><b>${cn.n}</b><span>clients in<br>${esc(cn.name)}</span></div><p>${lab}</p><a class="rc-go" href="${BOOK_URL}" data-book>Book a call about your project →</a></article>`}
+      return `<article class="rc-card stat"><div class="rc-stat"><b>${cn.n}</b><span>clients in<br>${esc(cn.name)}</span></div><p>${lab}</p><a class="rc-go" href="${BOOK_URL}" data-book>Book a call about your project<img src="${window.WR_HOME_ASSETS}icons/wr/book-call.svg" alt="" width="18" height="18"></a></article>`}
     const st=D.s[k],n=cn.st.length,pg=n>1?`<span class="rc-pg">${cn.st.map((x,i)=>`<button type="button" data-story="${i}" class="${i===si?"on":""}" aria-label="Show ${esc(D.s[x].name)}" aria-pressed="${i===si}"></button>`).join("")}</span>`:"";
-    return `<article class="rc-card"><div class="rc-bar"><i></i><i></i><i></i><span>${esc(st.dom)}</span></div><div class="rc-img"><img src="${window.WR_HOME_ASSETS}img/cases/${st.img}.webp" alt="${esc(st.name)}: project preview">${pg}</div><div class="rc-meta"><b>${esc(st.name)}</b><span class="rc-svc">${esc(st.svc)}</span><div class="rc-foot"><span class="rc-place">${pinI}<span>${esc(st.place)}</span></span><a class="rc-go" href="${st.url}" target="_blank" rel="noopener">Case study ↗</a></div></div></article>`};
+    return `<article class="rc-card"><div class="rc-bar"><i></i><i></i><i></i><span>${esc(st.dom)}</span></div><div class="rc-img"><img src="${window.WR_HOME_ASSETS}${st.img}" alt="${esc(st.name)}: the website" width="1200" height="675"></div><div class="rc-meta">${pg}<b>${esc(st.name)}</b><span class="rc-svc">${esc(st.svc)}</span><div class="rc-foot"><span class="rc-place">${pinI}<span>${esc(st.place)}</span></span><a class="rc-go" href="${st.url}" target="_blank" rel="noopener">Case study<img src="${window.WR_HOME_ASSETS}icons/wr/arrow-link.svg" alt="" width="18" height="18"></a></div></div></article>`};
   const toVB=(x,y)=>{const r=svg.getBoundingClientRect();return[x/r.width*VB[0],y/r.height*VB[1]]};
   const drawLead=pt=>{const el=rc.lastElementChild;if(!el||matchMedia("(max-width:1100px)").matches){lead.classList.remove("on");return}
     const sr=svg.getBoundingClientRect(),er=el.getBoundingClientRect(),[x2,y2]=toVB(er.right-sr.left,er.top-sr.top+12),[x1,y1]=pt;
@@ -192,6 +194,8 @@ $$(".arw[data-rail]").forEach(a=>a.addEventListener("click",()=>$("#"+a.dataset.
     if(!same)fly(c);showStory();schedule()};
   const schedule=()=>{clearTimeout(stepT)};
   rc.addEventListener("click",e=>{const b=e.target.closest("[data-story]");if(!b)return;si=Number(b.dataset.story);showStory();rc.lastElementChild.querySelector(`[data-story="${si}"]`)?.focus({preventScroll:true})});
+  /* phones and tablets: the first project is already there, so nothing jumps when the tour starts */
+  if(matchMedia("(max-width:1100px)").matches)rc.innerHTML=card(D.tour[0],D.c[D.tour[0]].st[0]);
   const take=c=>{touring=false;clearTimeout(resumeT);if(c!==cur)go(c,"user")};
   const release=()=>{clearTimeout(resumeT);resumeT=setTimeout(()=>{touring=true;ti=Math.max(0,D.tour.indexOf(cur));schedule()},2600)};
   btns.forEach(b=>{b.addEventListener("focus",()=>take(b.dataset.c));b.addEventListener("click",()=>take(b.dataset.c));b.addEventListener("pointerleave",release);b.addEventListener("blur",release)});
@@ -773,7 +777,7 @@ renderTz();
   ["services/web-apps/",[/\bCRM\b/,/\bweb apps?\b/i,/\bbooking systems?\b/i]],
   ["services/website-design/",[/\bwebsite design\b/i,/\bWordPress\b/,/\bUI\/UX\b/]],
   ["services/seo/",[/\bSEO\b/,/\bGEO\b/,/\bAEO\b/]]];
- const skip="a,h1,h2,h3,h4,h5,button,label,form,nav,header,footer,[aria-hidden=true],.ssc,.ss-scene,.ss-inline,.csx-tool,.csx-quote,.csx-res,.cta3,.hw-col,.mshell,.mnav";
+ const skip="a,h1,h2,h3,h4,h5,button,label,form,nav,header,footer,[aria-hidden=true],.ssc,.ss-scene,.ss-inline,.csx-tool,.csx-quote,.csx-res,.cta3,.hw-col,.mshell,.mnav,.sep,.ss-who";
  const blocks=[...document.querySelectorAll("main p, main li")].filter(e=>!e.closest(skip));
  for(const [path,list] of MAP){ if(here.includes("/"+path))continue;
   let done=false;
@@ -839,3 +843,21 @@ renderTz();
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll(".hw-video").forEach(v=>{v.removeAttribute("autoplay");v.pause();v.controls=true});
 /* phones: the demo videos have their own crop, so they get its first picture too */
 if(matchMedia("(max-width:767px)").matches)document.querySelectorAll("video[data-phone-poster]").forEach(v=>v.poster=v.dataset.phonePoster);
+
+/* text on every screen: the last line never holds one lonely word, and a word is never split at its hyphen */
+(()=>{const NB="\u00a0",WJ="\u2060",root=document.querySelector("main")||document.body;
+  root.querySelectorAll("p,li,blockquote,figcaption,summary,dd,b,span,small").forEach(e=>{
+    if(e.closest("svg,video,button,h1,h2,h3,h4,.ssc,.ai,.sep,[data-split],[data-count]"))return;
+    const last=[...e.childNodes].reverse().find(c=>c.nodeType===3?c.data.trim():c.nodeType===1&&!c.matches("svg,i,img"));
+    if(!last||last.nodeType!==3)return;
+    const t=last.data.replace(/\s+$/,"");if(t.length<24)return;
+    let b=e;while(b!==root&&getComputedStyle(b).display.startsWith("inline"))b=b.parentElement;
+    const fit=b.clientWidth/(parseFloat(getComputedStyle(e).fontSize)*.5),max=Math.min(15,fit?fit*.6:12);   /* never wider than most of its own box */
+    let out=t,i=t.length;const tail=()=>out.length-i-1;i=out.lastIndexOf(" ");
+    while(i>0&&tail()<8){const h=out.lastIndexOf(" ",i-1);if(h<1||out.length-h>max)break;out=out.slice(0,i)+NB+out.slice(i+1);i=h}   /* a last word of 8 letters or more stands on its own */
+    if(out!==t)last.data=out});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())if(/\w-[a-z]/i.test(n.data)&&!n.parentElement.closest("script,style,svg,textarea"))a.push(n);
+  a.forEach(n=>n.data=n.data.replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g,m=>m.length>17?m:m.replace(/-/g,WJ+"-"+WJ)))
+  /* a number stays with its unit and its range: "30 minutes", "6 to 8 weeks" */
+  const u=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),c=[];while(n=u.nextNode())if(/\d (to \d|weeks?|days?|minutes?|hours?|months?|years?|countries|projects)\b/.test(n.data)&&!n.parentElement.closest("script,style,svg,textarea,.ssc,.ai"))c.push(n);
+  c.forEach(n=>n.data=n.data.replace(/(\d) to (\d)/g,"$1"+NB+"to"+NB+"$2").replace(/(\d[\d,+]*) (weeks?|days?|minutes?|hours?|months?|years?|countries|projects)\b/g,"$1"+NB+"$2"))})();
