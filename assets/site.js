@@ -22,7 +22,7 @@ positionPanels();
 addEventListener("resize",positionPanels);
 addEventListener("scroll",positionPanels,{passive:true});
 if(window.ResizeObserver){const headerSize=new ResizeObserver(positionPanels);headerSize.observe(hdr);if($("#wpadminbar"))headerSize.observe($("#wpadminbar"))}
-const items=$$(".nav>li[data-menu]").map(li=>({li,btn:li.querySelector("button"),panel:$("#"+li.dataset.menu)}));
+const items=$$(".nav>li[data-menu]").map(li=>({li,btn:li.querySelector(":scope>:is(a,button)"),panel:$("#"+li.dataset.menu)}));
 let active=-1,closeT=null,pinned=false;
 const closeMega=()=>{
  clearTimeout(closeT);active=-1;pinned=false;
@@ -43,7 +43,9 @@ const closeMenus=()=>{closeMega();setMnav(false)};
 const scheduleClose=()=>{clearTimeout(closeT);if(!pinned&&!shell.contains(document.activeElement))closeT=setTimeout(closeMega,180)};
 items.forEach((o,i)=>{
  o.btn.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")openMega(i)});
- o.btn.addEventListener("click",e=>{e.preventDefault();if(active===i&&pinned)closeMega();else{openMega(i);pinned=true}});
+ let touch=false;o.btn.addEventListener("pointerdown",e=>{touch=e.pointerType==="touch"});
+ // a menu word that is a link (Case Studies) goes to its page; by touch the first tap opens the menu, the second one goes
+ o.btn.addEventListener("click",e=>{if(o.btn.href&&!(touch&&active!==i))return;e.preventDefault();if(active===i&&pinned)closeMega();else{openMega(i);pinned=true}});
  o.btn.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();openMega(i);pinned=true;o.panel.querySelector('a')?.focus()}});
 });
 hdr.addEventListener("pointerenter",()=>clearTimeout(closeT));
@@ -173,7 +175,7 @@ $$(".arw[data-rail]").forEach(a=>a.addEventListener("click",()=>$("#"+a.dataset.
     const st=D.s[k],n=cn.st.length,pg=n>1?`<span class="rc-pg">${cn.st.map((x,i)=>`<button type="button" data-story="${i}" class="${i===si?"on":""}" aria-label="Show ${esc(D.s[x].name)}" aria-pressed="${i===si}"></button>`).join("")}</span>`:"";
     return `<article class="rc-card"><div class="rc-bar"><i></i><i></i><i></i><span>${esc(st.dom)}</span></div><div class="rc-img"><img src="${window.WR_HOME_ASSETS}img/cases/${st.img}.webp" alt="${esc(st.name)}: project preview">${pg}</div><div class="rc-meta"><b>${esc(st.name)}</b><span class="rc-svc">${esc(st.svc)}</span><div class="rc-foot"><span class="rc-place">${pinI}<span>${esc(st.place)}</span></span><a class="rc-go" href="${st.url}" target="_blank" rel="noopener">Case study ↗</a></div></div></article>`};
   const toVB=(x,y)=>{const r=svg.getBoundingClientRect();return[x/r.width*VB[0],y/r.height*VB[1]]};
-  const drawLead=pt=>{const el=rc.lastElementChild;if(!el||matchMedia("(max-width:900px)").matches){lead.classList.remove("on");return}
+  const drawLead=pt=>{const el=rc.lastElementChild;if(!el||matchMedia("(max-width:1100px)").matches){lead.classList.remove("on");return}
     const sr=svg.getBoundingClientRect(),er=el.getBoundingClientRect(),[x2,y2]=toVB(er.right-sr.left,er.top-sr.top+12),[x1,y1]=pt;
     lead.setAttribute("d",`M${x1} ${y1}Q${(x1+x2)/2} ${Math.min(y1,y2)-30} ${x2} ${y2}`);lead.classList.add("on");
     if(MOTION)G.fromTo(lead,{strokeDashoffset:60},{strokeDashoffset:0,duration:.8,ease:"power2.out",overwrite:true})};
@@ -207,7 +209,7 @@ $$("[data-to]").forEach(b=>new IntersectionObserver(([e],o)=>{if(!e.isIntersecti
    comes into view the labels and canvas fade in, then every frame grows from zero to its width in turn and its
    dots, tags, icon and title fade in after it */
 (()=>{const gt=$("#gt");if(!gt)return;const head=gt.querySelector(".gt-head"),canvas=gt.querySelector(".gt-canvas"),grid=gt.querySelector(".gt-grid"),rowsWrap=gt.querySelector(".gt-rows");
-  const labels=[...head.children],rows=$$("#gt .gt-row"),flat=()=>matchMedia("(max-width:900px)").matches;
+  const labels=[...head.children],rows=$$("#gt .gt-row"),flat=()=>matchMedia("(max-width:1100px)").matches;
   grid.innerHTML=labels.map(()=>"<i></i>").join("");const lines=[...grid.children];let anchors=[],played=false;
   const at=w=>{const i=w-1;if(anchors.length<2)return anchors[0]||0;if(i<0)return anchors[0]+(anchors[1]-anchors[0])*i;const L=anchors.length-1;if(i>L)return anchors[L]+(anchors[L]-anchors[L-1])*(i-L);const lo=Math.floor(i);return lo===i?anchors[lo]:anchors[lo]+(anchors[lo+1]-anchors[lo])*(i-lo)};
   const measure=()=>{const cr=canvas.getBoundingClientRect(),rr=rowsWrap.getBoundingClientRect();if(!cr.width||flat())return;
@@ -426,9 +428,9 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
   let queued=false;
   const check=()=>{queued=false;const vh=innerHeight,vw=innerWidth,now=[];
     waiting=waiting.filter(el=>{const r=el.getBoundingClientRect();
-      const on=r.top<vh*.92&&r.bottom>0&&r.left<vw&&r.right>0&&(r.width||r.height);
+      const small=vw<=1100,on=r.top<vh*(small?1.6:.92)&&r.left<vw*(small?2:1)&&(r.width||r.height);
       if(on)now.push([r.top,r.left,el]);return !on});
-    now.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([,,el],i)=>{const dl=Math.min(i*80,480);el.style.setProperty("--rv-d",dl+"ms");el.classList.add("rv-in");done(el,dl)});
+    now.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([,,el],i)=>{const dl=innerWidth<=1100?0:Math.min(i*80,480);el.style.setProperty("--rv-d",dl+"ms");el.classList.add("rv-in");done(el,dl)});
     if(!waiting.length){removeEventListener("scroll",ask,true);removeEventListener("resize",ask);clearInterval(poll)}};
   const ask=()=>{if(!queued){queued=true;setTimeout(check,60)}};
   addEventListener("scroll",ask,{passive:true,capture:true});addEventListener("resize",ask);addEventListener("load",ask);
@@ -478,8 +480,8 @@ if(location.hash.startsWith("#svc-"))open(location.hash)})();
   let waiting=els,queued=false;
   const done=(el,d)=>setTimeout(()=>{el.classList.remove("rv","rv-in");el.style.removeProperty("--rv-d")},d+900);
   const check=()=>{queued=false;const vh=innerHeight,now=[];
-    waiting=waiting.filter(el=>{const r=el.getBoundingClientRect();const on=r.top<vh*.92&&r.bottom>0&&(r.width||r.height);if(on)now.push(el);return!on});
-    now.forEach((el,i)=>{const d=Math.min(i*80,480);el.style.setProperty("--rv-d",d+"ms");el.classList.add("rv-in");done(el,d)});
+    waiting=waiting.filter(el=>{const r=el.getBoundingClientRect();const on=r.top<vh*(innerWidth<=1100?1.6:.92)&&(r.width||r.height);if(on)now.push(el);return!on});
+    now.forEach((el,i)=>{const d=innerWidth<=1100?0:Math.min(i*80,480);el.style.setProperty("--rv-d",d+"ms");el.classList.add("rv-in");done(el,d)});
     if(!waiting.length){removeEventListener("scroll",ask,true);clearInterval(poll)}};
   const ask=()=>{if(!queued){queued=true;setTimeout(check,60)}};
   addEventListener("scroll",ask,{passive:true,capture:true});addEventListener("resize",ask);
@@ -612,7 +614,7 @@ async function goMonth(v,keep){view=v;loading=true;root.classList.add("is-loadin
 const setUrl=k=>{try{const u=new URL(location.href);u.searchParams.set("date",k);history.replaceState(history.state,"",u)}catch(e){}};
 function selectDay(k,focus){day=k;fixTime();renderCal();renderClock();setUrl(k);
   if(focus)days.querySelector(`[data-day="${k}"]`)?.focus({preventScroll:true});
-  if(innerWidth<901){const c=$(".bk-clock"),r=c.getBoundingClientRect();if(r.top>innerHeight*.7)c.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}}
+  if(innerWidth<1101){const c=$(".bk-clock"),r=c.getBoundingClientRect();if(r.top>innerHeight*.7)c.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}}
 days.addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b)selectDay(b.dataset.day,true)});
 days.addEventListener("keydown",e=>{const b=e.target.closest("[data-day]");if(!b)return;
   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!step&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
@@ -835,3 +837,5 @@ renderTz();
 })();
 /* How we work video: people who ask for less motion get the still picture */
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll(".hw-video").forEach(v=>{v.removeAttribute("autoplay");v.pause();v.controls=true});
+/* phones: the demo videos have their own crop, so they get its first picture too */
+if(matchMedia("(max-width:767px)").matches)document.querySelectorAll("video[data-phone-poster]").forEach(v=>v.poster=v.dataset.phonePoster);
