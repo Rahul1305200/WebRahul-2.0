@@ -3349,6 +3349,22 @@ html #wr .cs-row h2{margin:0;font:500 var(--wr-h3)/1.2 var(--wr-font);letter-spa
 #wr .ci-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;margin:1.25rem 0 .5rem}
 #wr .ci-meta b{font:500 var(--wr-h3)/1.2 var(--wr-font);letter-spacing:-.02em}
 #wr .ci-meta small{flex:0 1 auto;min-width:0;font:500 var(--wr-small)/1.3 var(--wr-font);color:var(--wr-ink-3)}
+/* what we did: service icon and label; on hover it rolls to "Read case study" */
+#wr .ci-meta{align-items:center}
+#wr .ci-meta small.ci-tag{display:grid;overflow:hidden;color:var(--wr-ink)}
+#wr .ci-l{grid-area:1/1;display:flex;align-items:flex-start;gap:.5rem;min-width:0;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+#wr .ci-l img{flex:none;display:block;width:1.375rem;height:1.375rem}
+#wr .ci-l span{min-width:0;padding-top:.125rem}
+#wr .ci-go{justify-self:end;white-space:nowrap;opacity:0;transform:translateY(110%)}
+@media (hover:hover){
+  #wr .ci-card:hover .ci-l:not(.ci-go){opacity:0;transform:translateY(-110%)}
+  #wr .ci-card:hover .ci-go{opacity:1;transform:none}
+}
+#wr .ci-card:focus-visible .ci-l:not(.ci-go){opacity:0;transform:translateY(-110%)}
+#wr .ci-card:focus-visible .ci-go{opacity:1;transform:none}
+#wr :is(.ss-related,.bl-work-grid) .ci-go{justify-self:start}
+@media (max-width:1100px){#wr .ci-go{justify-self:start}}
+@media (prefers-reduced-motion:reduce){#wr .ci-l{transition:none}}
 #wr .ci-card p{margin:0;max-width:52ch;font:400 var(--wr-body)/1.55 var(--wr-font);color:var(--wr-ink-2)}
 #wr .ci-empty{padding:3rem 0;font:400 var(--wr-body)/1.5 var(--wr-font);color:var(--wr-ink-2)}
 
